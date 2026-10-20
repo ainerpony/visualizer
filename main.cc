@@ -55,6 +55,7 @@ void load_cover_from_file(const char *filePath, Texture &cover, Texture &cover_b
 int main(void)
 {
     // int ScreenWidth = 1280*1.5;
+    int current_monitor = GetCurrentMonitor();
     int ScreenWidth = 2048;
     int ScreenHeigh = 720*1.5;
     int rect_count = 64;
@@ -64,6 +65,9 @@ int main(void)
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(ScreenWidth, ScreenHeigh, "FFT Analyzer");
     SetWindowState(FLAG_WINDOW_ALWAYS_RUN);
+    ScreenWidth = GetMonitorWidth(current_monitor)*0.8;
+    ScreenHeigh = GetMonitorHeight(current_monitor)*0.8;
+    SetWindowSize(ScreenWidth, ScreenHeigh);
     #if defined(_WIN32)
         set_bar_color(0x002D2D2D, 0x00FFFFFF); // enable_rounded_corner(); 
     #endif
