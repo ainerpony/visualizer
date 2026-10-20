@@ -14,7 +14,6 @@
     #include "rounded_corner.h"
 #endif
 #include "load_cover.h"
-// #include "load_flac_cover.h"
 #include "raylib.h"
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
@@ -68,10 +67,7 @@ int main(int argc, char** argv)
     SetWindowIcon(icon);
     UnloadImage(icon);
 
-    // Music music = LoadMusicStream("./sample1.mp3");
-    // Music music = LoadMusicStream("PinkiePartyTime_Cover.wav");
     Music music = {0};
-    // Music music = LoadMusicStream("./sample.flac");
     Image img_cover = GenImageColor(1, 1, BLANK);; // cover load from audio metadata
     Texture cover = LoadTextureFromImage(img_cover);
     Texture cover_bg = LoadTextureFromImage(img_cover);
@@ -81,9 +77,6 @@ int main(int argc, char** argv)
     Image img_cover_frame = GenImageColor(1, 1, Color{255, 255, 255, (int)(0.2*255)});
     Texture cover_frame = LoadTextureFromImage(img_cover_frame);
     SetTextureFilter(cover_frame, TEXTURE_FILTER_BILINEAR);
-
-    // PlayMusicStream(music);
-    // AttachAudioStreamProcessor(music.stream, callback);
 
     Shader shader = LoadShader(0, "rounded_rect.fs");
     Shader shader1 = LoadShader(0, "spectrum_color.frag");
@@ -125,9 +118,6 @@ int main(int argc, char** argv)
                     UnloadMusicStream(music);
                 }
 
-                // load_and_update_cover(*droppedFiles.paths, shader, img_cover, cover, cover_bg, ScreenHeigh);
-                // update_cover_frame(cover_frame, cover);
-
                 load_cover_from_file(*droppedFiles.paths, cover, cover_bg);
 
                 music = droppedFile;
@@ -156,11 +146,6 @@ int main(int argc, char** argv)
         if (IsWindowResized()) {
             ScreenWidth = GetScreenWidth();
             ScreenHeigh = GetScreenHeight();
-
-            if (img_cover.data != nullptr) {
-                // load_and_update_cover(nullptr, shader, img_cover, cover, cover_bg, ScreenHeigh);
-                // update_cover_frame(cover_frame, cover);
-            }
         }
 
         event_drag_window();
@@ -175,11 +160,6 @@ int main(int argc, char** argv)
             float cover_aspect_ratio = (float)cover.width/cover.height;
 
             ClearBackground(CLITERAL(Color){ 32, 32, 32, 255 });
-            // DrawTexture(
-            //     cover_bg, 
-            //     ScreenWidth/2.0f-(cover_bg.width/2), ScreenHeigh/2-(cover_bg.height/2.0f), 
-            //     CLITERAL(Color){ static_cast<int>(255*0.6), static_cast<int>(255*0.6), static_cast<int>(255*0.6), 255 }
-            // );
 
             // Draw Background
             Rectangle src_bg{0.0f, 0.0f, (float)cover_bg.width, (float)cover_bg.height};
@@ -213,27 +193,6 @@ int main(int argc, char** argv)
                     float amp = get_freq_amp(freq-freq_range, freq+freq_range, music.stream, fft_output);
                     float rect_height = (0.6*GetScreenHeight())*amp;
                     float rect_width = ((float)ScreenWidth / rect_count)*0.2f;
-                    // rect_height = map_range(rect_height, 0, ScreenHeigh, 0, ScreenHeigh*0.6);
-
-                    // DrawRectangle(
-                    //     ((float)ScreenWidth / rect_count)*i+0.5*(((float)ScreenWidth / rect_count)), ScreenHeigh-rect_height,
-                    //     ((float)ScreenWidth / rect_count)*0.1, rect_height,
-                    //     CLITERAL(Color){ 255, 255, 255, (unsigned char)(0.7f*255) }
-                    // );
-                    // DrawRectangleRounded(
-                    //     (Rectangle){
-                    //         ((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), ScreenHeigh-rect_height,
-                    //         ((float)ScreenWidth / rect_count)*0.2f, rect_height
-                    //     },
-                    //     10.0*2/(std::min(((float)ScreenWidth / rect_count)*0.2f, rect_height)), 16,
-                    //     CLITERAL(Color){ 255, 255, 255, (unsigned char)(0.7f*255) }
-                    // );
-
-                    // DrawRectangleLines(
-                    //     ((float)ScreenWidth / rect_count)*i, ScreenHeigh-rect_heigh,
-                    //     ((float)ScreenWidth / rect_count)*0.9, rect_heigh,
-                    //     CLITERAL(Color){ 255, 255, 255, (unsigned char)(0.7f*255) }
-                    // );
 
                     // DrawRectangleGradientV(
                     //     ((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), ScreenHeigh-rect_height,
@@ -268,31 +227,7 @@ int main(int argc, char** argv)
                 }
             }
 
-            // DrawRectangleRounded(
-            //     CLITERAL(Rectangle){ScreenWidth/2.0f-(1.01f*cover.width/2.0f), (ScreenHeigh/2.0f-(1.01f*cover.height/2.0f))-(ScreenHeigh*0.08f), (float)1.01f*cover.width, (float)1.01f*cover.height},
-            //     15.0*2/(std::min(cover.width, cover.height)),
-            //     16, CLITERAL(Color){ 255, 255, 255, (unsigned char)(0.2f*255) }
-            // );
-
-            // static Image shadow_image = GenImageColor(1, 1, BLANK);
-            // static Texture2D tex_shadow = LoadTextureFromImage(shadow_image);
-
-            // if (shadow_image.data != img_cover.data) {
-            //     UnloadImage(shadow_image);
-            //     shadow_image = ImageCopy(img_cover);
-            //     ImageResizeCanvas(&shadow_image, 1.1f*img_cover.width, 1.1f*img_cover.height, 0, 0, BLANK);
-            //     ImageBlurGaussian(&shadow_image, 20);
-
-            //     UnloadTexture(tex_shadow);
-            //     tex_shadow = LoadTextureFromImage(shadow_image);
-            // }
-            
-
             BeginShaderMode(shader);
-                // DrawTexture(cover_frame, sc_center.x-(cover_frame.width/2.0f), (sc_center.y-(cover_frame.height/2.0f))-(ScreenHeigh*0.08f), WHITE);
-                // DrawTexture(cover, sc_center.x-(cover.width/2.0f), (sc_center.y-(cover.height/2.0f))-(ScreenHeigh*0.08f), WHITE);
-
-                // V2
                 // apply new rectSize to frag shader
                 Vector2 rectSize = (Vector2){ cover.width*((ScreenHeigh*0.5f)/cover.height), ScreenHeigh*0.5f };
                 float radius = 15.0f;
@@ -311,9 +246,6 @@ int main(int argc, char** argv)
                 //     Rectangle{sc_center.x, sc_center.y-(sc_center.y*0.08f), 1.008f*rectSize.x, 1.008f*rectSize.y}, 
                 //     Vector2{1.008f*dest.width/2.0f, 1.008f*dest.height/2.0f}, 
                 //     0.0f, WHITE
-                // );
-                // DrawTexturePro(
-                //     tex_shadow, src_clip, dest, Vector2{dest.width/2.0f, dest.height/2.0f}, 0.0f, WHITE
                 // );
                 DrawTexturePro(
                     cover, src_clip, dest, Vector2{dest.width/2.0f, dest.height/2.0f}, 0.0f, WHITE
