@@ -68,6 +68,10 @@ int main(void)
     ScreenWidth = GetMonitorWidth(current_monitor)*0.8;
     ScreenHeigh = GetMonitorHeight(current_monitor)*0.8;
     SetWindowSize(ScreenWidth, ScreenHeigh);
+    SetWindowPosition(
+        GetMonitorWidth(current_monitor)/2.0-(ScreenWidth/2.0), 
+        GetMonitorHeight(current_monitor)/2.0-(ScreenHeigh/2.0*1.03)
+    );
     #if defined(_WIN32)
         set_bar_color(0x002D2D2D, 0x00FFFFFF); // enable_rounded_corner(); 
     #endif
