@@ -1,0 +1,536 @@
+#include <vector>
+#include <complex>
+#include <iostream>
+#include <mutex>
+#include <algorithm>
+#include <string>
+
+#include <cstdio>
+#include <math.h>
+#include <stdlib.h>
+
+#include "ring_buffer.h"
+#if defined(_WIN32)
+    #include "rounded_corner.h"
+#endif
+#include "load_cover.h"
+// #include "load_flac_cover.h"
+#include "raylib.h"
+#define RAYGUI_IMPLEMENTATION
+#include "raygui.h"
+
+#define FFT_SIZE 4096
+#define HOP_SIZE 512
+
+std::vector<std::complex<float>> fft_buffer;
+std::vector<std::complex<float>> fft_output(FFT_SIZE);
+Ring_Buffer ring_buffer; // Intermediate buffer for storing audio data
+std::mutex mtx;
+
+void callback(void *bufferData, unsigned int frames);
+void fft(std::vector<std::complex<float>> & out);
+float map_range(float in, float from_min, float from_max, float to_min, float to_max);
+float get_freq_amp(float freq_low, float freq_heigh, AudioStream stream, const std::vector<std::complex<float>> &fft_output);
+void update_fft_buffer(std::vector<std::complex<float>> & fft_output);
+void event_drag_window();
+void load_and_update_cover(const char *filePath, Shader &shader, Image &img_cover, Texture &cover, Texture &cover_bg, int ScreenHeigh);
+void update_cover_frame(Texture &cover_frame, const Texture &cover);
+
+void load_cover_from_file(const char *filePath, Texture &cover, Texture &cover_bg);
+void load_cover_from_file(const char *filePath, Texture &cover, Texture &cover_bg)
+{
+    Image img = load_cover(filePath);
+
+    UnloadTexture(cover);
+    cover = LoadTextureFromImage(img);
+
+    ImageResize(&img, img.width*(512.0f/img.height), 512);
+    ImageBlurGaussian(&img, 20);
+    UnloadTexture(cover_bg);
+    cover_bg = LoadTextureFromImage(img);
+
+    UnloadImage(img);
+}
+
+int main(void)
+{
+    // int ScreenWidth = 1280*1.5;
+    int ScreenWidth = 2048;
+    int ScreenHeigh = 720*1.5;
+    int rect_count = 64;
+
+    rb_init(&ring_buffer, FFT_SIZE);
+    // SetConfigFlags(FLAG_WINDOW_UNDECORATED);
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    InitWindow(ScreenWidth, ScreenHeigh, "FFT Analyzer");
+    SetWindowState(FLAG_WINDOW_ALWAYS_RUN);
+    #if defined(_WIN32)
+        set_bar_color(0x002D2D2D, 0x00FFFFFF); // enable_rounded_corner(); 
+    #endif
+    InitAudioDevice();
+
+    // Image icon = GenImageColor(1, 1, Color{45, 45, 45, 255});
+    Image icon = LoadImage("favicon.png");
+    SetWindowIcon(icon);
+    UnloadImage(icon);
+
+    // Music music = LoadMusicStream("./sample1.mp3");
+    // Music music = LoadMusicStream("PinkiePartyTime_Cover.wav");
+    Music music = {0};
+    // Music music = LoadMusicStream("./sample.flac");
+    Image img_cover = GenImageColor(1, 1, BLANK);; // cover load from audio metadata
+    Texture cover = LoadTextureFromImage(img_cover);
+    Texture cover_bg = LoadTextureFromImage(img_cover);
+    Texture shadow = LoadTextureFromImage(img_cover);
+    // SetTextureFilter(cover, TEXTURE_FILTER_BILINEAR);
+
+    Image img_cover_frame = GenImageColor(1, 1, Color{255, 255, 255, (int)(0.2*255)});
+    Texture cover_frame = LoadTextureFromImage(img_cover_frame);
+    SetTextureFilter(cover_frame, TEXTURE_FILTER_BILINEAR);
+
+    // PlayMusicStream(music);
+    // AttachAudioStreamProcessor(music.stream, callback);
+
+    Shader shader = LoadShader(0, "rounded_rect.fs");
+    Shader shader1 = LoadShader(0, "spectrum_color.frag");
+    SetShapesTexture(cover, (Rectangle){ 0, 0, 1, 1 });
+
+    SetTargetFPS(60);
+    std::cout << "\033[?25l";
+
+    while (!WindowShouldClose())
+    {
+        if (IsFileDropped()) {
+            FilePathList droppedFiles = LoadDroppedFiles();
+            Music droppedFile = LoadMusicStream(*droppedFiles.paths);
+
+            if (droppedFile.ctxData != nullptr) {
+                if (music.ctxData != nullptr) {
+                    DetachAudioStreamProcessor(music.stream, callback);
+                    UnloadMusicStream(music);
+                }
+
+                // load_and_update_cover(*droppedFiles.paths, shader, img_cover, cover, cover_bg, ScreenHeigh);
+                // update_cover_frame(cover_frame, cover);
+
+                load_cover_from_file(*droppedFiles.paths, cover, cover_bg);
+
+                music = droppedFile;
+                PlayMusicStream(music);
+                AttachAudioStreamProcessor(music.stream, callback);
+
+                SetWindowTitle(*droppedFiles.paths);
+            }
+
+            UnloadDroppedFiles(droppedFiles);
+        }
+
+        if (music.ctxData != nullptr) {
+            UpdateMusicStream(music);
+            update_fft_buffer(fft_output);
+
+            if (IsKeyPressed(KEY_SPACE)) {
+                if (IsMusicStreamPlaying(music))
+                    PauseMusicStream(music);
+                else
+                    ResumeMusicStream(music);
+            }
+        }
+
+        // Update cover size by reloading texture to fit the resized window
+        if (IsWindowResized()) {
+            ScreenWidth = GetScreenWidth();
+            ScreenHeigh = GetScreenHeight();
+
+            if (img_cover.data != nullptr) {
+                // load_and_update_cover(nullptr, shader, img_cover, cover, cover_bg, ScreenHeigh);
+                // update_cover_frame(cover_frame, cover);
+            }
+        }
+
+        event_drag_window();
+        std::printf("FPS: %-6d Time: %.2fs\r", GetFPS(), GetTime());
+
+        BeginDrawing();
+            ScreenWidth = GetScreenWidth();
+            ScreenHeigh = GetScreenHeight();
+
+            Vector2 sc_center = {ScreenWidth/2.0f, ScreenHeigh/2.0f};
+            float scr_aspect_ratio = (float)GetScreenWidth()/GetScreenHeight();
+            float cover_aspect_ratio = (float)cover.width/cover.height;
+
+            ClearBackground(CLITERAL(Color){ 32, 32, 32, 255 });
+            // DrawTexture(
+            //     cover_bg, 
+            //     ScreenWidth/2.0f-(cover_bg.width/2), ScreenHeigh/2-(cover_bg.height/2.0f), 
+            //     CLITERAL(Color){ static_cast<int>(255*0.6), static_cast<int>(255*0.6), static_cast<int>(255*0.6), 255 }
+            // );
+
+            // Draw Background
+            Rectangle src_bg{0.0f, 0.0f, (float)cover_bg.width, (float)cover_bg.height};
+            Rectangle dest_bg{
+                sc_center.x, sc_center.y,
+                ((scr_aspect_ratio)>(cover_aspect_ratio))?(GetScreenWidth()):(cover_bg.width*((float)GetScreenHeight()/cover_bg.height)), 
+                ((scr_aspect_ratio)>(cover_aspect_ratio))?(cover_bg.height*((float)GetScreenWidth()/cover_bg.width)):(GetScreenHeight())
+            };
+            DrawTexturePro(
+                cover_bg, 
+                src_bg,
+                dest_bg,
+                Vector2{dest_bg.width/2.0f, dest_bg.height/2.0f},
+                0.0f, 
+                CLITERAL(Color){ static_cast<int>(255*0.6), static_cast<int>(255*0.6), static_cast<int>(255*0.6), 255 }
+            );
+
+            if (music.ctxData == nullptr) {
+                std::string prompt = "Drop Music File into the Window";
+                DrawText(
+                    prompt.c_str(), 
+                    (ScreenWidth/2.0f)-(40*(prompt.size()/4)), ScreenHeigh/2.0f, 
+                    40, 
+                    GRAY
+                );
+            } else {
+                for (int i = 0; i < rect_count; ++i) {
+                    float freq = 50*pow(2, 0.902*map_range(i, 0, rect_count, 0, 9));
+                    float freq_range = std::min(freq*0.25, 800.0);
+                    // float amp = get_freq_amp(freq-freq*0.2, freq+freq*0.2, music.stream, fft_output);
+                    float amp = get_freq_amp(freq-freq_range, freq+freq_range, music.stream, fft_output);
+                    float rect_height = (0.6*GetScreenHeight())*amp;
+                    float rect_width = ((float)ScreenWidth / rect_count)*0.2f;
+                    // rect_height = map_range(rect_height, 0, ScreenHeigh, 0, ScreenHeigh*0.6);
+
+                    // DrawRectangle(
+                    //     ((float)ScreenWidth / rect_count)*i+0.5*(((float)ScreenWidth / rect_count)), ScreenHeigh-rect_height,
+                    //     ((float)ScreenWidth / rect_count)*0.1, rect_height,
+                    //     CLITERAL(Color){ 255, 255, 255, (unsigned char)(0.7f*255) }
+                    // );
+                    // DrawRectangleRounded(
+                    //     (Rectangle){
+                    //         ((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), ScreenHeigh-rect_height,
+                    //         ((float)ScreenWidth / rect_count)*0.2f, rect_height
+                    //     },
+                    //     10.0*2/(std::min(((float)ScreenWidth / rect_count)*0.2f, rect_height)), 16,
+                    //     CLITERAL(Color){ 255, 255, 255, (unsigned char)(0.7f*255) }
+                    // );
+
+                    // DrawRectangleLines(
+                    //     ((float)ScreenWidth / rect_count)*i, ScreenHeigh-rect_heigh,
+                    //     ((float)ScreenWidth / rect_count)*0.9, rect_heigh,
+                    //     CLITERAL(Color){ 255, 255, 255, (unsigned char)(0.7f*255) }
+                    // );
+
+                    // DrawRectangleGradientV(
+                    //     ((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), ScreenHeigh-rect_height,
+                    //     rect_width, rect_height,
+                    //     Color{ 255, 255, 255, (int)(0.4*255) }, WHITE
+                    // );
+
+                    // Shader mode
+                    BeginShaderMode(shader1);
+
+                    Vector2 rectSize = (Vector2){ rect_width, rect_height };
+                    float radius = 0.7*rect_width;
+
+                    int sizeLoc = GetShaderLocation(shader1, "rectSize");
+                    int radiusLoc = GetShaderLocation(shader1, "radius");
+
+                    SetShaderValue(shader1, sizeLoc, &rectSize, SHADER_UNIFORM_VEC2);
+                    SetShaderValue(shader1, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
+
+                    static Image img_tex = GenImageColor(1, 1, WHITE);
+                    static Texture2D texture_rect = LoadTextureFromImage(img_tex);
+                    Vector2 rect_position = {((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), ScreenHeigh};
+                    DrawTexturePro(
+                        texture_rect, 
+                        Rectangle{0.0f, 0.0f, texture_rect.width, texture_rect.height},
+                        Rectangle{rect_position.x, rect_position.y, rect_width, rect_height}, 
+                        Vector2{0.0f, rect_height}, 
+                        0, WHITE
+                    );
+
+                    EndShaderMode();
+                }
+            }
+
+            // DrawRectangleRounded(
+            //     CLITERAL(Rectangle){ScreenWidth/2.0f-(1.01f*cover.width/2.0f), (ScreenHeigh/2.0f-(1.01f*cover.height/2.0f))-(ScreenHeigh*0.08f), (float)1.01f*cover.width, (float)1.01f*cover.height},
+            //     15.0*2/(std::min(cover.width, cover.height)),
+            //     16, CLITERAL(Color){ 255, 255, 255, (unsigned char)(0.2f*255) }
+            // );
+
+            // static Image shadow_image = GenImageColor(1, 1, BLANK);
+            // static Texture2D tex_shadow = LoadTextureFromImage(shadow_image);
+
+            // if (shadow_image.data != img_cover.data) {
+            //     UnloadImage(shadow_image);
+            //     shadow_image = ImageCopy(img_cover);
+            //     ImageResizeCanvas(&shadow_image, 1.1f*img_cover.width, 1.1f*img_cover.height, 0, 0, BLANK);
+            //     ImageBlurGaussian(&shadow_image, 20);
+
+            //     UnloadTexture(tex_shadow);
+            //     tex_shadow = LoadTextureFromImage(shadow_image);
+            // }
+            
+
+            BeginShaderMode(shader);
+                // DrawTexture(cover_frame, sc_center.x-(cover_frame.width/2.0f), (sc_center.y-(cover_frame.height/2.0f))-(ScreenHeigh*0.08f), WHITE);
+                // DrawTexture(cover, sc_center.x-(cover.width/2.0f), (sc_center.y-(cover.height/2.0f))-(ScreenHeigh*0.08f), WHITE);
+
+                // V2
+                // apply new rectSize to frag shader
+                Vector2 rectSize = (Vector2){ cover.width*((ScreenHeigh*0.5f)/cover.height), ScreenHeigh*0.5f };
+                float radius = 15.0f;
+
+                int sizeLoc = GetShaderLocation(shader, "rectSize");
+                int radiusLoc = GetShaderLocation(shader, "radius");
+
+                SetShaderValue(shader, sizeLoc, &rectSize, SHADER_UNIFORM_VEC2);
+                SetShaderValue(shader, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
+
+                Rectangle src_clip{0.0f, 0.0f, (float)cover.width, (float)cover.height};
+                Rectangle dest{sc_center.x, sc_center.y-(sc_center.y*0.08f), rectSize.x, rectSize.y};
+                // DrawTexturePro(
+                //     cover_frame,
+                //     Rectangle{0.0f, 0.0f, 1, 1}, 
+                //     Rectangle{sc_center.x, sc_center.y-(sc_center.y*0.08f), 1.008f*rectSize.x, 1.008f*rectSize.y}, 
+                //     Vector2{1.008f*dest.width/2.0f, 1.008f*dest.height/2.0f}, 
+                //     0.0f, WHITE
+                // );
+                // DrawTexturePro(
+                //     tex_shadow, src_clip, dest, Vector2{dest.width/2.0f, dest.height/2.0f}, 0.0f, WHITE
+                // );
+                DrawTexturePro(
+                    cover, src_clip, dest, Vector2{dest.width/2.0f, dest.height/2.0f}, 0.0f, WHITE
+                );
+            EndShaderMode();
+
+            DrawText(TextFormat("FPS: %d", GetFPS()), 0, 0, 20, Color{255, 255, 255, (unsigned char)(255*0.7)});
+
+            float music_time_played = (music.ctxData)?GetMusicTimePlayed(music):0.0f;
+            float music_length = (music.ctxData)?GetMusicTimeLength(music):0.0f;
+            GuiSliderBar(
+                (Rectangle){ 290, 50, 220, 24 }, 
+                TextFormat("%02d:%02d", (int)(music_time_played/60), (int)music_time_played%60), 
+                TextFormat("%02d:%02d", (int)(music_length/60), ((int)music_length % 60)), 
+                &music_time_played, 0.0f, music_length
+            );
+            if (music.ctxData != nullptr && abs(music_time_played-GetMusicTimePlayed(music))>0.5f) SeekMusicStream(music, music_time_played);
+
+        EndDrawing();
+    }
+
+    std::cout << "\033[?25h" << std::endl;
+    UnloadImage(img_cover);
+    UnloadTexture(cover);
+    UnloadTexture(cover_bg);
+    UnloadTexture(cover_frame);
+    UnloadShader(shader);
+    rb_free(&ring_buffer);
+
+    CloseWindow();
+
+    return 0;
+}
+
+void callback(void *bufferData, unsigned int frames)
+{
+    unsigned int channels = 2;
+    float *samples = (float *)bufferData;
+    unsigned int total_samples = frames * channels;
+
+    // Copy current audio data to global ring buffer.
+    if (!rb_is_full(&ring_buffer) && mtx.try_lock()) {
+        for (unsigned int i = 0; i < total_samples; i+=channels) {
+            float current_sample = 0.0f;
+
+            for (unsigned int j = 0; j < channels; ++j) {
+                current_sample += samples[i+j];
+            }
+            current_sample /= channels;
+
+            if (!rb_is_full(&ring_buffer)) {
+                rb_push(&ring_buffer, current_sample);
+                ring_buffer.sample_count += 1;
+            }
+            else
+                break;
+        }
+        mtx.unlock();
+    }
+}
+
+// FFT Code from https://cp-algorithms.com/algebra/fft.html
+void fft(std::vector<std::complex<float>> & out)
+{
+    using cf = std::complex<float>;
+    int n = out.size();
+
+    for (int i = 1, j = 0; i < n; i++) {
+        int bit = n >> 1;
+        for (; j & bit; bit >>= 1)
+            j ^= bit;
+        j ^= bit;
+
+        if (i < j)
+            std::swap(out[i], out[j]);
+    }
+
+    for (int len = 2; len <= n; len <<= 1) {
+        double ang = 2 * PI / len;
+        cf wlen(cos(ang), sin(ang));
+        for (int i = 0; i < n; i += len) {
+            cf w(1);
+            for (int j = 0; j < len / 2; j++) {
+                cf u = out[i+j], v = out[i+j+len/2] * w;
+                out[i+j] = u + v;
+                out[i+j+len/2] = u - v;
+                w *= wlen;
+            }
+        }
+    }
+}
+
+float map_range(float in, float from_min, float from_max, float to_min, float to_max)
+{
+    if (in > from_max)
+        return to_max;
+    else if (in < from_min)
+        return to_min;
+    else
+        return (to_max-to_min)/(from_max-from_min)*(in-from_min)+to_min;
+}
+
+// Extract the sum of amplitudes from a specific frequency range and audio data block.
+float get_freq_amp(float freq_low, float freq_hight, AudioStream stream, const std::vector<std::complex<float>> &fft_output)
+{
+    int N1 = (freq_low*FFT_SIZE)/stream.sampleRate;
+    int N2 = (freq_hight*FFT_SIZE)/stream.sampleRate;
+
+    N1 = std::max(0, N1);
+    N2 = std::min(N2, (FFT_SIZE / 2)+1);
+
+    // AMP
+    float amp = 0.0f;
+
+    for (int i = N1; i <= N2; ++i) {
+        if (i < fft_output.size()) {
+            if (i < FFT_SIZE/2) 
+                amp += std::abs(fft_output[i]) / (FFT_SIZE/2);
+        }
+        else
+            break; 
+    }
+
+    float db = 20.0f * log10f(amp + 1e-6f);
+    return amp;
+    // return map_range(std::clamp(60+db, 0.0f, 60.0f), 0, 60, 0, 600);
+}
+
+// Copy audio data from global ring buffer and applying FFT on it.
+void update_fft_buffer(std::vector<std::complex<float>> & fft_output)
+{
+    if (ring_buffer.sample_count >= HOP_SIZE && mtx.try_lock()) {
+        for (int i = 0; i < FFT_SIZE; ++i) {
+            if (i == HOP_SIZE) ring_buffer.sample_count = 0;
+
+            if (i < HOP_SIZE)
+                fft_output[i] = std::complex<float>(rb_pop(&ring_buffer), 0.0f);
+            else
+                fft_output[i] = std::complex<float>(ring_buffer.items[(ring_buffer.head+i)%ring_buffer.capacity], 0.0f);
+        }
+        mtx.unlock();
+
+        // Applying Hann Window before FFT
+        for (int i = 0; i < FFT_SIZE; ++i) {
+            float window =
+                0.5f * (1.0f -
+                cos(2.0f * PI * i / (FFT_SIZE - 1)));
+
+            fft_output[i] *= window;
+        }
+
+        fft(fft_output);
+    }
+}
+
+// Move window by press LMB (Code from LLM)
+void event_drag_window()
+{
+    static Vector2 windowPosition = GetWindowPosition();
+    static Vector2 dragOffset = { 0, 0 };
+    static bool isDragging = false;
+
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        isDragging = true;
+        dragOffset = GetMousePosition();
+    }
+
+    if (isDragging) {
+        Vector2 mouseOnScreen = GetWindowPosition(); 
+        Vector2 currentMouse = GetMousePosition();
+
+        windowPosition.x += (currentMouse.x - dragOffset.x);
+        windowPosition.y += (currentMouse.y - dragOffset.y);
+        
+        SetWindowPosition((int)windowPosition.x, (int)windowPosition.y);
+    }
+
+    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+        isDragging = false;
+    }
+}
+
+// ### Load cover from audio file and update cover size to fit the window
+// filePath: audio file path
+// shader: 
+// img_cover: store original audio cover which load from audio metadata
+// cover: load from resized img_cover
+// cover_bg: cover with gaussian blur as window background
+void load_and_update_cover(const char *filePath, Shader &shader, Image &img_cover, Texture &cover, Texture &cover_bg, int ScreenHeigh)
+{
+    Image img = (filePath)?load_cover(filePath):ImageCopy(img_cover);
+    UnloadImage(img_cover);
+    img_cover = ImageCopy(img);
+
+    // reload cover texture from resized image
+    ImageResize(&img, img.width*((ScreenHeigh*0.5)/img.height), ScreenHeigh*0.5);
+    UnloadTexture(cover);
+    cover = LoadTextureFromImage(img);
+
+    // apply new rectSize to frag shader
+    Vector2 rectSize = (Vector2){ (float)cover.width, (float)cover.height };
+    float radius = 15.0f;
+
+    int sizeLoc = GetShaderLocation(shader, "rectSize");
+    int radiusLoc = GetShaderLocation(shader, "radius");
+
+    SetShaderValue(shader, sizeLoc, &rectSize, SHADER_UNIFORM_VEC2);
+    SetShaderValue(shader, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
+
+    // reload cover_bg texture from resized image
+    float scr_aspect_ratio = (float)GetScreenWidth()/GetScreenHeight();
+    float img_aspect_ratio = (float)img.width/img.height;
+    ImageBlurGaussian(&img, 20);
+    ImageResize(
+        &img,
+        ((scr_aspect_ratio)>(img_aspect_ratio))?(GetScreenWidth()):(img.width*((float)GetScreenHeight()/img.height)), 
+        ((scr_aspect_ratio)>(img_aspect_ratio))?(img.height*((float)GetScreenWidth()/img.width)):(GetScreenHeight())
+    );
+    UnloadTexture(cover_bg);
+    cover_bg = LoadTextureFromImage(img);
+
+    UnloadImage(img);
+}
+
+void update_cover_frame(Texture &cover_frame, const Texture &cover)
+{
+    float thick = 1.007f;
+    float opacity = 0.2f;
+    Image img = GenImageColor(thick*cover.width, thick*cover.height, Color{ 255, 255, 255, (unsigned char)(opacity*255) });
+
+    UnloadTexture(cover_frame);
+    cover_frame = LoadTextureFromImage(img);
+
+    UnloadImage(img);
+}
