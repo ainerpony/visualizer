@@ -37,20 +37,6 @@ void load_and_update_cover(const char *filePath, Shader &shader, Image &img_cove
 void update_cover_frame(Texture &cover_frame, const Texture &cover);
 
 void load_cover_from_file(const char *filePath, Texture &cover, Texture &cover_bg);
-void load_cover_from_file(const char *filePath, Texture &cover, Texture &cover_bg)
-{
-    Image img = load_cover(filePath);
-
-    UnloadTexture(cover);
-    cover = LoadTextureFromImage(img);
-
-    ImageResize(&img, img.width*(512.0f/img.height), 512);
-    ImageBlurGaussian(&img, 20);
-    UnloadTexture(cover_bg);
-    cover_bg = LoadTextureFromImage(img);
-
-    UnloadImage(img);
-}
 
 int main(int argc, char** argv)
 {
@@ -560,6 +546,21 @@ void update_cover_frame(Texture &cover_frame, const Texture &cover)
 
     UnloadTexture(cover_frame);
     cover_frame = LoadTextureFromImage(img);
+
+    UnloadImage(img);
+}
+
+void load_cover_from_file(const char *filePath, Texture &cover, Texture &cover_bg)
+{
+    Image img = load_cover(filePath);
+
+    UnloadTexture(cover);
+    cover = LoadTextureFromImage(img);
+
+    ImageResize(&img, img.width*(512.0f/img.height), 512);
+    ImageBlurGaussian(&img, 20);
+    UnloadTexture(cover_bg);
+    cover_bg = LoadTextureFromImage(img);
 
     UnloadImage(img);
 }
