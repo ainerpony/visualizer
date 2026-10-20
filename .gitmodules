@@ -3,4 +3,4 @@
 	url = https://github.com/ainerpony/raylib
 [submodule "taglib"]
 	path = taglib
-	url = https://github.com/ainerpony/raylib
+	url = https://github.com/ainerpony/taglib
