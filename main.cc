@@ -52,7 +52,7 @@ void load_cover_from_file(const char *filePath, Texture &cover, Texture &cover_b
     UnloadImage(img);
 }
 
-int main(void)
+int main(int argc, char** argv)
 {
     // int ScreenWidth = 1280*1.5;
     int current_monitor = GetCurrentMonitor();
@@ -105,6 +105,27 @@ int main(void)
 
     SetTargetFPS(60);
     std::cout << "\033[?25l";
+
+    if (argc > 1) {
+        Music droppedFile = LoadMusicStream(argv[1]);
+
+        if (droppedFile.ctxData != nullptr) {
+            if (music.ctxData != nullptr) {
+                DetachAudioStreamProcessor(music.stream, callback);
+                UnloadMusicStream(music);
+            }
+
+            load_cover_from_file(argv[1], cover, cover_bg);
+
+            music = droppedFile;
+            PlayMusicStream(music);
+            AttachAudioStreamProcessor(music.stream, callback);
+
+            SetWindowTitle(argv[1]);
+        } else {
+            TraceLog(LOG_WARNING, "MUSIC: Can't load music from file.");
+        }
+    }
 
     while (!WindowShouldClose())
     {
