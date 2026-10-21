@@ -404,7 +404,7 @@ void update_fft_buffer(std::vector<std::complex<float>> & fft_output)
 // Move window by press LMB (Code from LLM)
 void event_drag_window()
 {
-    static Vector2 windowPosition = GetWindowPosition();
+    Vector2 windowPosition = GetWindowPosition();
     static Vector2 dragOffset = { 0, 0 };
     static bool isDragging = false;
 
