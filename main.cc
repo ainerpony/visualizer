@@ -78,7 +78,7 @@ int main(int argc, char** argv)
     Texture cover_frame = LoadTextureFromImage(img_cover_frame);
     SetTextureFilter(cover_frame, TEXTURE_FILTER_BILINEAR);
 
-    Shader shader = LoadShader(0, "rounded_rect.fs");
+    Shader shader = LoadShader(0, "rounded_rect.frag");
     Shader shader1 = LoadShader(0, "spectrum_color.frag");
     SetShapesTexture(cover, (Rectangle){ 0, 0, 1, 1 });
 
