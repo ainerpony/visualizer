@@ -1,7 +1,7 @@
 #version 330
 
 in vec2 fragTexCoord;
-in vec2 fragColor;
+in vec4 fragColor;
 
 uniform sampler2D texture0;
 uniform vec2 rectSize;   // 图像宽高
