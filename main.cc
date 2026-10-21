@@ -32,7 +32,7 @@ float map_range(float in, float from_min, float from_max, float to_min, float to
 float get_freq_amp(float freq_low, float freq_heigh, AudioStream stream, const std::vector<std::complex<float>> &fft_output);
 void update_fft_buffer(std::vector<std::complex<float>> & fft_output);
 void event_drag_window();
-void load_and_update_cover(const char *filePath, Shader &shader, Image &img_cover, Texture &cover, Texture &cover_bg, int ScreenHeigh);
+void load_and_update_cover(const char *filePath, Shader &shader, Image &img_cover, Texture &cover, Texture &cover_bg, int ScreenHeight);
 void update_cover_frame(Texture &cover_frame, const Texture &cover);
 
 void load_cover_from_file(const char *filePath, Texture &cover, Texture &cover_bg);
@@ -42,20 +42,20 @@ int main(int argc, char** argv)
     // int ScreenWidth = 1280*1.5;
     int current_monitor = GetCurrentMonitor();
     int ScreenWidth = 2048;
-    int ScreenHeigh = 720*1.5;
+    int ScreenHeight = 720*1.5;
     int rect_count = 64;
 
     rb_init(&ring_buffer, FFT_SIZE);
     // SetConfigFlags(FLAG_WINDOW_UNDECORATED);
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-    InitWindow(ScreenWidth, ScreenHeigh, "FFT Analyzer");
+    InitWindow(ScreenWidth, ScreenHeight, "FFT Analyzer");
     SetWindowState(FLAG_WINDOW_ALWAYS_RUN);
     ScreenWidth = GetMonitorWidth(current_monitor)*0.8;
-    ScreenHeigh = GetMonitorHeight(current_monitor)*0.8;
-    SetWindowSize(ScreenWidth, ScreenHeigh);
+    ScreenHeight = GetMonitorHeight(current_monitor)*0.8;
+    SetWindowSize(ScreenWidth, ScreenHeight);
     SetWindowPosition(
         GetMonitorWidth(current_monitor)/2.0-(ScreenWidth/2.0), 
-        GetMonitorHeight(current_monitor)/2.0-(ScreenHeigh/2.0*1.03)
+        GetMonitorHeight(current_monitor)/2.0-(ScreenHeight/2.0*1.03)
     );
     #if defined(_WIN32)
         set_bar_color(0x002D2D2D, 0x00FFFFFF); // enable_rounded_corner(); 
@@ -145,7 +145,7 @@ int main(int argc, char** argv)
         // Update cover size by reloading texture to fit the resized window
         if (IsWindowResized()) {
             ScreenWidth = GetScreenWidth();
-            ScreenHeigh = GetScreenHeight();
+            ScreenHeight = GetScreenHeight();
         }
 
         event_drag_window();
@@ -153,9 +153,9 @@ int main(int argc, char** argv)
 
         BeginDrawing();
             ScreenWidth = GetScreenWidth();
-            ScreenHeigh = GetScreenHeight();
+            ScreenHeight = GetScreenHeight();
 
-            Vector2 sc_center = {ScreenWidth/2.0f, ScreenHeigh/2.0f};
+            Vector2 sc_center = {ScreenWidth/2.0f, ScreenHeight/2.0f};
             float scr_aspect_ratio = (float)GetScreenWidth()/GetScreenHeight();
             float cover_aspect_ratio = (float)cover.width/cover.height;
 
@@ -181,7 +181,7 @@ int main(int argc, char** argv)
                 std::string prompt = "Drop Music File into the Window";
                 DrawText(
                     prompt.c_str(), 
-                    (ScreenWidth/2.0f)-(40*(prompt.size()/4)), ScreenHeigh/2.0f, 
+                    (ScreenWidth/2.0f)-(40*(prompt.size()/4)), ScreenHeight/2.0f, 
                     40, 
                     GRAY
                 );
@@ -214,7 +214,7 @@ int main(int argc, char** argv)
 
                     static Image img_tex = GenImageColor(1, 1, WHITE);
                     static Texture2D texture_rect = LoadTextureFromImage(img_tex);
-                    Vector2 rect_position = {((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), ScreenHeigh};
+                    Vector2 rect_position = {((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), ScreenHeight};
                     DrawTexturePro(
                         texture_rect, 
                         Rectangle{0.0f, 0.0f, texture_rect.width, texture_rect.height},
@@ -229,7 +229,7 @@ int main(int argc, char** argv)
 
             BeginShaderMode(shader);
                 // apply new rectSize to frag shader
-                Vector2 rectSize = (Vector2){ cover.width*((ScreenHeigh*0.5f)/cover.height), ScreenHeigh*0.5f };
+                Vector2 rectSize = (Vector2){ cover.width*((ScreenHeight*0.5f)/cover.height), ScreenHeight*0.5f };
                 float radius = 15.0f;
 
                 int sizeLoc = GetShaderLocation(shader, "rectSize");
