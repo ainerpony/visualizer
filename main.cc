@@ -34,6 +34,7 @@ void update_fft_buffer(std::vector<std::complex<float>> & fft_output);
 void event_drag_window();
 void load_and_update_cover(const char *filePath, Shader &shader, Image &img_cover, Texture &cover, Texture &cover_bg, int ScreenHeight);
 void update_cover_frame(Texture &cover_frame, const Texture &cover);
+void reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const char *filePath);
 
 void load_cover_from_file(Texture &cover, Texture &cover_bg, const char *filePath);
 
@@ -111,22 +112,8 @@ int main(int argc, char** argv)
     {
         if (IsFileDropped()) {
             FilePathList droppedFiles = LoadDroppedFiles();
-            Music droppedFile = LoadMusicStream(*droppedFiles.paths);
 
-            if (droppedFile.ctxData != nullptr) {
-                if (music.ctxData != nullptr) {
-                    DetachAudioStreamProcessor(music.stream, callback);
-                    UnloadMusicStream(music);
-                }
-
-                load_cover_from_file(*droppedFiles.paths, cover, cover_bg);
-
-                music = droppedFile;
-                PlayMusicStream(music);
-                AttachAudioStreamProcessor(music.stream, callback);
-
-                SetWindowTitle(*droppedFiles.paths);
-            }
+            reload_music(music, cover, cover_bg, *droppedFiles.paths);
 
             UnloadDroppedFiles(droppedFiles);
         }
@@ -498,3 +485,24 @@ void load_cover_from_file(Texture &cover, Texture &cover_bg, const char *filePat
 
     UnloadImage(img);
 }
+
+void reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const char *filePath)
+{
+    Music droppedFile = LoadMusicStream(filePath);
+
+    if (droppedFile.ctxData != nullptr) {
+        if (music.ctxData != nullptr) {
+            DetachAudioStreamProcessor(music.stream, callback);
+            UnloadMusicStream(music);
+        }
+
+        load_cover_from_file(cover, cover_bg, filePath);
+
+        music = droppedFile;
+        PlayMusicStream(music);
+        AttachAudioStreamProcessor(music.stream, callback);
+
+        SetWindowTitle(filePath);
+    }
+}
+
