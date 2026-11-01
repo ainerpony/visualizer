@@ -35,7 +35,7 @@ void event_drag_window();
 void load_and_update_cover(const char *filePath, Shader &shader, Image &img_cover, Texture &cover, Texture &cover_bg, int ScreenHeight);
 void update_cover_frame(Texture &cover_frame, const Texture &cover);
 
-void load_cover_from_file(const char *filePath, Texture &cover, Texture &cover_bg);
+void load_cover_from_file(Texture &cover, Texture &cover_bg, const char *filePath);
 
 int main(int argc, char** argv)
 {
@@ -94,7 +94,7 @@ int main(int argc, char** argv)
                 UnloadMusicStream(music);
             }
 
-            load_cover_from_file(argv[1], cover, cover_bg);
+            load_cover_from_file(cover, cover_bg, argv[1]);
 
             music = droppedFile;
             PlayMusicStream(music);
@@ -482,7 +482,7 @@ void update_cover_frame(Texture &cover_frame, const Texture &cover)
     UnloadImage(img);
 }
 
-void load_cover_from_file(const char *filePath, Texture &cover, Texture &cover_bg)
+void load_cover_from_file(Texture &cover, Texture &cover_bg, const char *filePath)
 {
     Image img = load_cover(filePath);
 
