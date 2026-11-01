@@ -237,10 +237,11 @@ int main(int argc, char** argv)
                 }
             }
 
+            // Draw Cover
             BeginShaderMode(shader);
                 // apply new rectSize to frag shader
                 Vector2 rectSize = (Vector2){ cover.width*((ScreenHeight*0.5f)/cover.height), ScreenHeight*0.5f };
-                float radius = 15.0f;
+                float radius = 20.0f;
 
                 int sizeLoc = GetShaderLocation(shader, "rectSize");
                 int radiusLoc = GetShaderLocation(shader, "radius");
