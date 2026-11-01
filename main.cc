@@ -17,6 +17,7 @@
 #include "raylib.h"
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
+#include "tinyfiledialogs.h"
 
 #define FFT_SIZE 4096
 #define HOP_SIZE 512
@@ -130,6 +131,27 @@ int main(int argc, char** argv)
             }
         }
 
+        if (((IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_O)) || (!music.ctxData && IsMouseButtonDown(MOUSE_BUTTON_LEFT))) {
+            const char *filterPatterns[] = { "*.wav", "*.mp3", "*.flac", "*.ogg" };
+            const char *filePath = nullptr;
+
+            filePath = tinyfd_openFileDialog(
+                "Select an Audio File",                        // window title
+                "",                                            // defualt file path, empty for current path
+                4,                                             // filter element size
+                filterPatterns,                                // allow file
+                "*.wav, *.mp3, *.flac, *.ogg",                 // filter description
+                0                                              // mutil select (0 for disable)
+            );
+
+            if (filePath) {
+                std::cout << "INFO: Open File: " << filePath << std::endl;
+
+                // FilePathList droppedFiles = LoadDroppedFiles();
+                reload_music(music, cover, cover_bg, filePath);
+            }
+        }
+
         // Update cover size by reloading texture to fit the resized window
         if (IsWindowResized()) {
             ScreenWidth = GetScreenWidth();
@@ -166,7 +188,7 @@ int main(int argc, char** argv)
             );
 
             if (music.ctxData == nullptr) {
-                std::string prompt = "Drop Music File into the Window";
+                std::string prompt = "Drop Music File into or Click the Window";
                 DrawText(
                     prompt.c_str(), 
                     (ScreenWidth/2.0f)-(40*(prompt.size()/4)), ScreenHeight/2.0f, 
