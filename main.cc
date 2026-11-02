@@ -419,7 +419,7 @@ void event_drag_window()
     static Vector2 dragOffset = { 0, 0 };
     static bool isDragging = false;
 
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+    if (IsKeyDown(KEY_LEFT_ALT) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         isDragging = true;
         dragOffset = GetMousePosition();
     }
