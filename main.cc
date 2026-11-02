@@ -258,6 +258,25 @@ int main(int argc, char** argv)
                 //     Vector2{1.008f*dest.width/2.0f, 1.008f*dest.height/2.0f}, 
                 //     0.0f, WHITE
                 // );
+
+                bool hovering_cover = CheckCollisionPointRec(
+                    GetMousePosition(), Rectangle{dest.x-(rectSize.x/2.0), dest.y-(rectSize.y/2.0), rectSize.x, rectSize.y}
+                );
+                static float scale = 1.04f;
+                static float last_scale = 0.0f;
+                static float current_scale = 1.0f;
+                if (hovering_cover) {
+                    if (current_scale < scale)
+                        current_scale += (scale-current_scale)*0.25f;
+                    dest.width = current_scale*rectSize.x;
+                    dest.height = current_scale*rectSize.y;
+                } else {
+                    if (current_scale > 1.0f)
+                        current_scale = (current_scale<=1.0f)? 1.0f:(current_scale-=(current_scale-1.0f)*0.25f);
+                    dest.width = current_scale*rectSize.x;
+                    dest.height = current_scale*rectSize.y;
+                }
+
                 DrawTexturePro(
                     cover, src_clip, dest, Vector2{dest.width/2.0f, dest.height/2.0f}, 0.0f, WHITE
                 );
