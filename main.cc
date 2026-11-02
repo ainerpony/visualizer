@@ -250,7 +250,7 @@ int main(int argc, char** argv)
                 SetShaderValue(shader, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
 
                 Rectangle src_clip{0.0f, 0.0f, (float)cover.width, (float)cover.height};
-                Rectangle dest{sc_center.x, sc_center.y-(sc_center.y*0.08f), rectSize.x, rectSize.y};
+                Rectangle dest{sc_center.x, sc_center.y-(sc_center.y*0.16f), rectSize.x, rectSize.y};
                 // DrawTexturePro(
                 //     cover_frame,
                 //     Rectangle{0.0f, 0.0f, 1, 1}, 
