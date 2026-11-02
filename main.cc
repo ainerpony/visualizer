@@ -35,7 +35,7 @@ void update_fft_buffer(std::vector<std::complex<float>> & fft_output);
 void event_drag_window();
 void load_and_update_cover(const char *filePath, Shader &shader, Image &img_cover, Texture &cover, Texture &cover_bg, int ScreenHeight);
 void update_cover_frame(Texture &cover_frame, const Texture &cover);
-void reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const char *filePath);
+bool reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const char *filePath);
 
 void load_cover_from_file(Texture &cover, Texture &cover_bg, const char *filePath);
 
@@ -528,7 +528,8 @@ void load_cover_from_file(Texture &cover, Texture &cover_bg, const char *filePat
     UnloadImage(img);
 }
 
-void reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const char *filePath)
+// Reload Music and Cover, return true if loaded successfully
+bool reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const char *filePath)
 {
     Music droppedFile = LoadMusicStream(filePath);
 
@@ -545,6 +546,9 @@ void reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const cha
         AttachAudioStreamProcessor(music.stream, callback);
 
         SetWindowTitle(filePath);
-    }
-}
 
+        return true;
+    }
+
+    return false;
+}
