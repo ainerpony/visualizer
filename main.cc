@@ -134,7 +134,11 @@ int main(int argc, char** argv)
             }
         }
 
-        if (((IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_O)) || (!music.ctxData && IsMouseButtonDown(MOUSE_BUTTON_LEFT))) {
+        bool open_file_dialog = (
+            ((IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_O))
+            || (!music.ctxData && !IsKeyDown(KEY_LEFT_ALT) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        );
+        if (open_file_dialog) {
             const char *filterPatterns[] = { "*.wav", "*.mp3", "*.flac", "*.ogg" };
             const char *filePath = nullptr;
 
