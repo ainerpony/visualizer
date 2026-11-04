@@ -47,6 +47,9 @@ int main(int argc, char** argv)
     int ScreenHeight = 720*1.5;
     int rect_count = 64;
 
+    Vector2 last_window_size{GetScreenWidth(), GetScreenHeight()};
+    Vector2 last_window_position = GetWindowPosition();
+
     rb_init(&ring_buffer, FFT_SIZE);
     // SetConfigFlags(FLAG_WINDOW_UNDECORATED);
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
@@ -150,6 +153,28 @@ int main(int argc, char** argv)
                 // FilePathList droppedFiles = LoadDroppedFiles();
                 reload_music(music, cover, cover_bg, filePath);
             }
+        }
+
+        if (IsKeyPressed(KEY_F)) {
+            if (IsWindowState(FLAG_WINDOW_UNDECORATED)) {
+                ClearWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_TOPMOST);
+
+                SetWindowPosition(last_window_position.x, last_window_position.y);
+                SetWindowSize(last_window_size.x, last_window_size.y);
+            } else {
+                last_window_size.x = GetScreenWidth();
+                last_window_size.y = GetScreenHeight();
+                last_window_position = GetWindowPosition();
+
+                SetWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_TOPMOST);
+                SetWindowPosition(0, 0);
+                SetWindowSize(GetMonitorWidth(current_monitor), GetMonitorHeight(current_monitor)+1);
+            }
+        }
+        if (IsWindowState(FLAG_WINDOW_UNDECORATED) && IsWindowFocused()) {
+            SetWindowState(FLAG_WINDOW_TOPMOST);
+        } else {
+            ClearWindowState(FLAG_WINDOW_TOPMOST);
         }
 
         // Update cover size by reloading texture to fit the resized window
