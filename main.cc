@@ -152,9 +152,6 @@ int main(int argc, char** argv)
             );
 
             if (filePath) {
-                std::cout << "INFO: Open File: " << filePath << std::endl;
-
-                // FilePathList droppedFiles = LoadDroppedFiles();
                 reload_music(music, cover, cover_bg, filePath);
             }
         }
