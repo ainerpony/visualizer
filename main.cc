@@ -17,6 +17,7 @@
 #include "raylib.h"
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
+#include "style_dark.h"
 #include "tinyfiledialogs.h"
 
 #define FFT_SIZE 4096
@@ -87,6 +88,8 @@ int main(int argc, char** argv)
     Shader shader = LoadShader(0, "rounded_rect.fs");
     Shader shader1 = LoadShader(0, "spectrum_color.fs");
     SetShapesTexture(cover, (Rectangle){ 0, 0, 1, 1 });
+
+    GuiLoadStyleDark();
 
     SetTargetFPS(60);
     std::cout << "\033[?25l";
@@ -323,14 +326,31 @@ int main(int argc, char** argv)
 
             DrawText(TextFormat("FPS: %d", GetFPS()), 0, 0, 20, Color{255, 255, 255, (unsigned char)(255*0.7)});
 
+            // Draw slider bar
             float music_time_played = (music.ctxData)?GetMusicTimePlayed(music):0.0f;
             float music_length = (music.ctxData)?GetMusicTimeLength(music):0.0f;
-            GuiSliderBar(
-                (Rectangle){ 290, 50, 220, 24 }, 
-                TextFormat("%02d:%02d", (int)(music_time_played/60), (int)music_time_played%60), 
-                TextFormat("%02d:%02d", (int)(music_length/60), ((int)music_length % 60)), 
-                &music_time_played, 0.0f, music_length
-            );
+            Rectangle rect_slider_bar = { (ScreenWidth/2.0)-(ScreenWidth*0.285/2), ScreenHeight*0.10, ScreenWidth*0.285, ScreenHeight*0.015 };
+            Rectangle rect_slider_box = { (ScreenWidth/2.0)-(1.5*ScreenWidth*0.285/2), rect_slider_bar.y-(6.0*rect_slider_bar.height-rect_slider_bar.height/2)/2, 1.5*ScreenWidth*0.285, 6.0*rect_slider_bar.height };
+            bool hover_slider = CheckCollisionPointRec(GetMousePosition(), rect_slider_box);
+            static float slider_scale = 1.0f;
+
+            if (hover_slider) {
+                slider_scale = (slider_scale >= 1.0f)? 1.0f:slider_scale+0.25*(1-slider_scale);
+                rect_slider_bar.width *= slider_scale;
+                rect_slider_bar.x = (ScreenWidth/2.0)-(rect_slider_bar.width/2.0);
+            } else {
+                slider_scale = (slider_scale <= 0.01f)? 0.0f:slider_scale-(1.0/2*std::pow(slider_scale-1, 2)+0.025);
+                rect_slider_bar.width *= slider_scale;
+                rect_slider_bar.x = (ScreenWidth/2.0)-(rect_slider_bar.width/2.0);
+            }
+            if (slider_scale > 0)
+                GuiSliderBar(
+                    rect_slider_bar, 
+                    TextFormat("%02d:%02d", (int)(music_time_played/60), (int)music_time_played%60), 
+                    TextFormat("%02d:%02d", (int)(music_length/60), ((int)music_length % 60)), 
+                    &music_time_played, 0.0f, music_length
+                );
+
             if (music.ctxData != nullptr && abs(music_time_played-GetMusicTimePlayed(music))>0.5f) SeekMusicStream(music, music_time_played);
 
         EndDrawing();
