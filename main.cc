@@ -159,6 +159,18 @@ int main(int argc, char** argv)
             }
         }
 
+        if (IsKeyDown(KEY_LEFT_CONTROL) && IsKeyPressed(KEY_R)) {
+            if (shader1.id != 0) {
+                UnloadShader(shader1);
+            }
+            if (shader.id != 0) {
+                UnloadShader(shader);
+            }
+
+            shader = LoadShader(0, "rounded_rect.fs");
+            shader1 = LoadShader(0, "spectrum_color.fs");
+        }
+
         if (IsKeyPressed(KEY_F)) {
             if (IsWindowState(FLAG_WINDOW_UNDECORATED)) {
                 ClearWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_TOPMOST);
