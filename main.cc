@@ -216,13 +216,14 @@ int main(int argc, char** argv)
                 ((scr_aspect_ratio)>(cover_aspect_ratio))?(GetScreenWidth()):(cover_bg.width*((float)GetScreenHeight()/cover_bg.height)), 
                 ((scr_aspect_ratio)>(cover_aspect_ratio))?(cover_bg.height*((float)GetScreenWidth()/cover_bg.width)):(GetScreenHeight())
             };
+            float bg_brightness = 0.45f;
             DrawTexturePro(
                 cover_bg, 
                 src_bg,
                 dest_bg,
                 Vector2{dest_bg.width/2.0f, dest_bg.height/2.0f},
                 0.0f, 
-                CLITERAL(Color){ static_cast<int>(255*0.6), static_cast<int>(255*0.6), static_cast<int>(255*0.6), 255 }
+                CLITERAL(Color){ static_cast<int>(255*bg_brightness), static_cast<int>(255*bg_brightness), static_cast<int>(255*bg_brightness), 255 }
             );
 
             if (music.ctxData == nullptr) {
