@@ -197,6 +197,9 @@ int main(int argc, char** argv)
         if (IsWindowResized()) {
             ScreenWidth = GetScreenWidth();
             ScreenHeight = GetScreenHeight();
+
+            float u_resolution[] = {(float)ScreenWidth, (float)ScreenHeight};
+            SetShaderValue(shader1, GetShaderLocation(shader1, "u_resolution"), &u_resolution, SHADER_UNIFORM_VEC2);
         }
 
         event_drag_window();

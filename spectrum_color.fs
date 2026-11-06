@@ -7,6 +7,8 @@ uniform sampler2D texture0;
 uniform vec2 rectSize;   // Image width and height
 uniform float radius;    // Corner radius
 
+uniform vec2 u_resolution;
+
 out vec4 finalColor;
 
 float sdRoundedBox(vec2 p, vec2 b, float r) {
