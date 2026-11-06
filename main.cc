@@ -86,7 +86,7 @@ int main(int argc, char** argv)
     SetTextureFilter(cover_frame, TEXTURE_FILTER_BILINEAR);
 
     Shader shader = LoadShader(0, "rounded_rect.fs");
-    Shader shader1 = LoadShader(0, "spectrum_color.fs");
+    Shader shader_spec = LoadShader(0, "spectrum_color.fs");
     SetShapesTexture(cover, (Rectangle){ 0, 0, 1, 1 });
 
     GuiLoadStyleDark();
@@ -160,15 +160,15 @@ int main(int argc, char** argv)
         }
 
         if (IsKeyDown(KEY_LEFT_CONTROL) && IsKeyPressed(KEY_R)) {
-            if (shader1.id != 0) {
-                UnloadShader(shader1);
+            if (shader_spec.id != 0) {
+                UnloadShader(shader_spec);
             }
             if (shader.id != 0) {
                 UnloadShader(shader);
             }
 
             shader = LoadShader(0, "rounded_rect.fs");
-            shader1 = LoadShader(0, "spectrum_color.fs");
+            shader_spec = LoadShader(0, "spectrum_color.fs");
         }
 
         if (IsKeyPressed(KEY_F)) {
@@ -199,7 +199,7 @@ int main(int argc, char** argv)
             ScreenHeight = GetScreenHeight();
 
             float u_resolution[] = {(float)ScreenWidth, (float)ScreenHeight};
-            SetShaderValue(shader1, GetShaderLocation(shader1, "u_resolution"), &u_resolution, SHADER_UNIFORM_VEC2);
+            SetShaderValue(shader_spec, GetShaderLocation(shader_spec, "u_resolution"), &u_resolution, SHADER_UNIFORM_VEC2);
         }
 
         event_drag_window();
@@ -256,16 +256,16 @@ int main(int argc, char** argv)
                     // );
 
                     // Shader mode
-                    BeginShaderMode(shader1);
+                    BeginShaderMode(shader_spec);
 
                     Vector2 rectSize = (Vector2){ rect_width, rect_height };
                     float radius = 0.7*rect_width;
 
-                    int sizeLoc = GetShaderLocation(shader1, "rectSize");
-                    int radiusLoc = GetShaderLocation(shader1, "radius");
+                    int sizeLoc = GetShaderLocation(shader_spec, "rectSize");
+                    int radiusLoc = GetShaderLocation(shader_spec, "radius");
 
-                    SetShaderValue(shader1, sizeLoc, &rectSize, SHADER_UNIFORM_VEC2);
-                    SetShaderValue(shader1, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
+                    SetShaderValue(shader_spec, sizeLoc, &rectSize, SHADER_UNIFORM_VEC2);
+                    SetShaderValue(shader_spec, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
 
                     Texture2D texture_rect = cover;
                     Vector2 rect_position = {((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), ScreenHeight};
