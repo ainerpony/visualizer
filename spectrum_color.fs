@@ -24,6 +24,13 @@ vec4 adjustSaturation(vec4 color, float adjustment) {
     return vec4(mixedRGB, color.a);
 }
 
+// Set the average brightness of the color to a specified level value.
+vec4 setBrightness(vec4 color, float level)
+{
+    color += (level - ((color.x+color.y+color.z)/3.0));
+    return color;
+}
+
 vec4 style_01()
 {
     vec2 p = (fragTexCoord - 0.5f) * rectSize;
