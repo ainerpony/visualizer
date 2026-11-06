@@ -15,7 +15,7 @@ float sdRoundedBox(vec2 p, vec2 b, float r) {
 }
 
 
-void main()
+vec4 style_01()
 {
     vec2 p = (fragTexCoord - 0.5f) * rectSize;
     float dist = sdRoundedBox(p, rectSize * 0.5f, radius);
@@ -40,5 +40,10 @@ void main()
     o = min(vec4(1,1,1,1), o);
     o.a = mix(0.01, 1.0, pow(fragTexCoord.y, 1.0/3)); // fragTexCoord.y start from top left corner
 
-    finalColor = o;
+    return o;
+}
+
+void main()
+{
+    finalColor = style_01();
 }
