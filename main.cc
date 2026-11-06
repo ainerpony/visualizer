@@ -267,8 +267,7 @@ int main(int argc, char** argv)
                     SetShaderValue(shader1, sizeLoc, &rectSize, SHADER_UNIFORM_VEC2);
                     SetShaderValue(shader1, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
 
-                    static Image img_tex = GenImageColor(1, 1, WHITE);
-                    static Texture2D texture_rect = LoadTextureFromImage(img_tex);
+                    Texture2D texture_rect = cover;
                     Vector2 rect_position = {((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), ScreenHeight};
                     DrawTexturePro(
                         texture_rect, 
