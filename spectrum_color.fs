@@ -29,5 +29,16 @@ void main()
 
     vec4 gradient = mix(vec4(1, 1, 1, 0.5), vec4(1, 1, 1, 1), fragTexCoord.y);
 
-    finalColor = gradient * texColor;
+    vec4 top_color = adjustSaturation(texture(texture0, vec2(1, 1)), 2.0);
+    // top_color = mix(top_color, vec4(1,1,1,1), 0.25);
+
+    vec4 bottom_color = adjustSaturation(texture(texture0, vec2(0, 0)), 2.0);
+    // bottom_color = mix(bottom_color, vec4(1,1,1,1), 0.25);
+
+    vec4 o = mix(top_color, bottom_color, pow(fragTexCoord.y,1)); // mix top and bottom color base on UV to create gradient
+    o += (0.9*3 - (o.x+o.y+o.z))/3.0; // X = (0.9*3 - (x+y+z))/3.0 // set the color brightness to 0.9
+    o = min(vec4(1,1,1,1), o);
+    o.a = mix(0.01, 1.0, pow(fragTexCoord.y, 1.0/3)); // fragTexCoord.y start from top left corner
+
+    finalColor = o;
 }
