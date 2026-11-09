@@ -118,6 +118,7 @@ int main(int argc, char** argv)
 
     while (!WindowShouldClose())
     {
+        // Event: file drop
         if (IsFileDropped()) {
             FilePathList droppedFiles = LoadDroppedFiles();
 
@@ -126,6 +127,7 @@ int main(int argc, char** argv)
             UnloadDroppedFiles(droppedFiles);
         }
 
+        // Event: pause and resume music stream
         if (music.ctxData != nullptr) {
             UpdateMusicStream(music);
             update_fft_buffer(fft_output);
@@ -138,6 +140,7 @@ int main(int argc, char** argv)
             }
         }
 
+        // Event: file dialog
         bool open_file_dialog = (
             ((IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_O))
             || (!music.ctxData && !IsKeyDown(KEY_LEFT_ALT) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
@@ -160,6 +163,7 @@ int main(int argc, char** argv)
             }
         }
 
+        // Event: reload shader file
         if (IsKeyDown(KEY_LEFT_CONTROL) && IsKeyPressed(KEY_R)) {
             if (shader_spec.id != 0) {
                 UnloadShader(shader_spec);
@@ -172,6 +176,7 @@ int main(int argc, char** argv)
             shader_spec = LoadShader(0, "spectrum_color.fs");
         }
 
+        // Event: full-screen
         if (IsKeyPressed(KEY_F)) {
             if (IsWindowState(FLAG_WINDOW_UNDECORATED)) {
                 ClearWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_TOPMOST);
@@ -194,7 +199,7 @@ int main(int argc, char** argv)
             ClearWindowState(FLAG_WINDOW_TOPMOST);
         }
 
-        // Update cover size by reloading texture to fit the resized window
+        // Event: window resize
         if (IsWindowResized()) {
             ScreenWidth = GetScreenWidth();
             ScreenHeight = GetScreenHeight();
