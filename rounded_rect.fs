@@ -9,12 +9,14 @@ uniform sampler2D texture0;
 uniform vec2 rectSize;   // Image width and height
 uniform float radius;    // Corner radius
 
-float sdRoundedBox(vec2 p, vec2 b, float r) {
+float sdRoundedBox(vec2 p, vec2 b, float r)
+{
     vec2 q = abs(p) - b + r;
     return length(max(q, 0.0f)) + min(max(q.x, q.y), 0.0f) - r;
 }
 
-void main() {
+void main()
+{
     vec2 p = (fragTexCoord - 0.5f) * rectSize;
     float dist = sdRoundedBox(p, rectSize * 0.5f, radius);
 
@@ -25,6 +27,5 @@ void main() {
         discard;
     }
 
-    // gl_FragColor = texColor * fragColor;
     finalColor = texColor * fragColor;
 }
