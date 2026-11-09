@@ -77,6 +77,7 @@ int main(int argc, char** argv)
     Image img_cover = GenImageColor(1, 1, BLANK);; // cover load from audio metadata
     Texture cover = LoadTextureFromImage(img_cover);
     SetTextureFilter(cover, TEXTURE_FILTER_BILINEAR);
+    SetTextureWrap(cover, TEXTURE_WRAP_CLAMP);
     Texture cover_bg = LoadTextureFromImage(img_cover);
     Texture shadow = LoadTextureFromImage(img_cover);
     // SetTextureFilter(cover, TEXTURE_FILTER_BILINEAR);
@@ -580,6 +581,7 @@ void load_cover_from_file(Texture &cover, Texture &cover_bg, const char *filePat
     UnloadTexture(cover);
     cover = LoadTextureFromImage(img);
     SetTextureFilter(cover, TEXTURE_FILTER_BILINEAR);
+    SetTextureWrap(cover, TEXTURE_WRAP_CLAMP);
 
     ImageResize(&img, img.width*(512.0f/img.height), 512);
     ImageBlurGaussian(&img, 20);
