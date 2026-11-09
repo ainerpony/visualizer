@@ -11,12 +11,14 @@ uniform vec2 u_resolution;
 
 out vec4 finalColor;
 
-float sdRoundedBox(vec2 p, vec2 b, float r) {
+float sdRoundedBox(vec2 p, vec2 b, float r)
+{
     vec2 q = abs(p) - b + r;
     return length(max(q, 0.0f)) + min(max(q.x, q.y), 0.0f) - r;
 }
 
-vec4 adjustSaturation(vec4 color, float adjustment) {
+vec4 adjustSaturation(vec4 color, float adjustment)
+{
     float intensity = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));
 
     vec3 mixedRGB = mix(vec3(intensity), color.rgb, max(0.0, adjustment));
