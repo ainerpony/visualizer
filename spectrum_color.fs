@@ -62,7 +62,49 @@ vec4 style_01()
     return o;
 }
 
+vec4 style_02()
+{
+    vec2 sc_uv = gl_FragCoord.xy/u_resolution.xy;
+
+    vec2 p = (fragTexCoord - 0.5f) * rectSize;
+    float dist = sdRoundedBox(p, rectSize * 0.5f, radius*1.4);
+    float alpha = 1.0;
+    alpha = 1.0 - smoothstep(0.0, 1.5, dist);
+
+    float n = 6.0;
+    sc_uv.y = 1-sc_uv.y;
+    sc_uv.x *= n;
+
+    float n2 = 3.0;
+    sc_uv.y *= n2;
+
+    float mix_frac = sc_uv.x - int(sc_uv.x);
+
+    vec4 colorA = texture(texture0, vec2(int(sc_uv.x)/n, int(sc_uv.y)/n2));
+    vec4 colorB = texture(texture0, vec2(min(n-(1/n*0.25), int(sc_uv.x)+1)/n, int(sc_uv.y)/n2));
+
+    vec4 o = mix(colorA, colorB, mix_frac);
+
+
+    vec4 o_bottom = mix(
+        texture(texture0, vec2(int(sc_uv.x)/n, min(n2-(1/n2*0.5), int(sc_uv.y)+1)/n2)), 
+        texture(texture0, vec2(min(n-(1/n*0.25), int(sc_uv.x)+1)/n, min(n2-(1/n2*0.5), int(sc_uv.y)+1)/n2)),
+        mix_frac
+    );
+
+    o =  mix(o, o_bottom, sc_uv.y - int(sc_uv.y));
+
+
+    o   = setBrightness(o, 0.8);
+    o   = adjustSaturation(o, 2);
+    // o.a = mix(0.01, 1.0, pow(fragTexCoord.y, 1.0/2.7));
+    o.a = mix(0.1, 1.0, pow(fragTexCoord.y, 1.0/(2.7*3))); // For TextureMode, don't know why the UV.y doesn't look linear
+
+    return o * vec4(1, 1, 1, alpha);
+}
+
 void main()
 {
-    finalColor = style_01();
+    // finalColor = style_01();
+    finalColor = style_02();
 }
