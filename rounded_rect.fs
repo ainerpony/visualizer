@@ -22,10 +22,7 @@ void main()
 
     vec4 texColor = texture(texture0, fragTexCoord);
 
-    // Discard the pixel if it falls outside the rounded corner area.
-    if (dist > 0.0f) {
-        discard;
-    }
+    float alpha = 1.0 - smoothstep(0.0, 1.5, dist);
 
-    finalColor = texColor * fragColor;
+    finalColor = texColor * vec4(1, 1, 1, alpha);
 }
