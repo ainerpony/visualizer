@@ -346,11 +346,13 @@ int main(int argc, char** argv)
                 if (hovering_cover) {
                     if (current_scale < scale)
                         current_scale += GetFrameTime()*60*((scale-current_scale)*0.25f);
+                    if (current_scale > 1.04f) current_scale = 1.04f;
                     dest.width = current_scale*rectSize.x;
                     dest.height = current_scale*rectSize.y;
                 } else {
                     if (current_scale > 1.0f)
                         current_scale = (current_scale<=1.0f)? 1.0f:(current_scale-=GetFrameTime()*60*((current_scale-1.0f)*0.25f));
+                    if (current_scale < 1.0f) current_scale = 1.0f;
                     dest.width = current_scale*rectSize.x;
                     dest.height = current_scale*rectSize.y;
                 }
@@ -372,6 +374,7 @@ int main(int argc, char** argv)
 
             if (hover_slider) {
                 slider_scale = (slider_scale >= 1.0f)? 1.0f:slider_scale+(60*GetFrameTime())*(0.25*(1-slider_scale));
+                if (slider_scale > 1.0f) slider_scale = 1.0f;
                 rect_slider_bar.width *= slider_scale;
                 rect_slider_bar.x = (ScreenWidth/2.0)-(rect_slider_bar.width/2.0);
             } else {
