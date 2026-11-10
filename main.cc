@@ -341,7 +341,6 @@ int main(int argc, char** argv)
                     GetMousePosition(), Rectangle{dest.x-(rectSize.x/2.0), dest.y-(rectSize.y/2.0), rectSize.x, rectSize.y}
                 );
                 static float scale = 1.04f;
-                static float last_scale = 0.0f;
                 static float current_scale = 1.0f;
                 if (hovering_cover) {
                     if (current_scale < scale)
