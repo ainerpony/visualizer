@@ -82,6 +82,9 @@ int main(int argc, char** argv)
     Texture shadow = LoadTextureFromImage(img_cover);
     // SetTextureFilter(cover, TEXTURE_FILTER_BILINEAR);
 
+    RenderTexture2D glow = LoadRenderTexture(ScreenWidth, ScreenHeight);
+    SetTextureWrap(glow.texture, TEXTURE_WRAP_CLAMP);
+
     Image img_cover_frame = GenImageColor(1, 1, Color{255, 255, 255, (int)(0.2*255)});
     Texture cover_frame = LoadTextureFromImage(img_cover_frame);
     SetTextureFilter(cover_frame, TEXTURE_FILTER_BILINEAR);
@@ -89,6 +92,7 @@ int main(int argc, char** argv)
     Shader shader = LoadShader(0, "rounded_rect.fs");
     Shader shader_spec = LoadShader(0, "spectrum_color.fs");
     SetShapesTexture(cover, (Rectangle){ 0, 0, 1, 1 });
+    Shader shader_glow = LoadShader(0, "glow.fs");
 
     GuiLoadStyleDark();
 
@@ -171,9 +175,13 @@ int main(int argc, char** argv)
             if (shader.id != 0) {
                 UnloadShader(shader);
             }
+            if (shader_glow.id != 0) {
+                UnloadShader(shader_glow);
+            }
 
             shader = LoadShader(0, "rounded_rect.fs");
             shader_spec = LoadShader(0, "spectrum_color.fs");
+            shader_glow = LoadShader(0, "glow.fs");
         }
 
         // Event: full-screen
@@ -206,6 +214,12 @@ int main(int argc, char** argv)
 
             float u_resolution[] = {(float)ScreenWidth, (float)ScreenHeight};
             SetShaderValue(shader_spec, GetShaderLocation(shader_spec, "u_resolution"), &u_resolution, SHADER_UNIFORM_VEC2);
+            SetShaderValue(shader_glow, GetShaderLocation(shader_glow, "u_resolution"), &u_resolution, SHADER_UNIFORM_VEC2);
+
+            // Update render texture
+            UnloadRenderTexture(glow);
+            glow = LoadRenderTexture(ScreenWidth, ScreenHeight);
+            SetTextureWrap(glow.texture, TEXTURE_WRAP_CLAMP);
         }
 
         event_drag_window();
@@ -247,6 +261,9 @@ int main(int argc, char** argv)
                     GRAY
                 );
             } else {
+                // Draw spectrum
+                BeginTextureMode(glow);
+                ClearBackground(BLANK);
                 for (int i = 0; i < rect_count; ++i) {
                     float freq = 50*pow(2, 0.902*map_range(i, 0, rect_count, 0, 9));
                     float freq_range = std::min(freq*0.25, 800.0);
@@ -285,6 +302,17 @@ int main(int argc, char** argv)
 
                     EndShaderMode();
                 }
+                EndTextureMode();
+                BeginShaderMode(shader_glow);
+                DrawTexturePro(
+                    glow.texture, 
+                    Rectangle{0.0f, 0.0f, (float)glow.texture.width, -(float)glow.texture.height},
+                    Rectangle{0, 0, GetScreenWidth(), GetScreenHeight()},
+                    Vector2{0.0f, 0.0f},
+                    0.0f, 
+                    WHITE
+                );
+                EndShaderMode();
             }
 
             // Draw Cover

@@ -98,7 +98,8 @@ vec4 style_02()
     o   = setBrightness(o, 0.8);
     o   = adjustSaturation(o, 2);
     // o.a = mix(0.01, 1.0, pow(fragTexCoord.y, 1.0/2.7));
-    o.a = mix(0.1, 1.0, pow(fragTexCoord.y, 1.0/(2.7*3))); // For TextureMode, don't know why the UV.y doesn't look linear
+    // o.a = mix(0.1, 1.0, pow(fragTexCoord.y, 1.0/(2.7*3))); // For TextureMode, don't know why the UV.y doesn't look linear
+    o.a = mix(0.1, 1.0, pow(fragTexCoord.y, 1.0/(2.7*4))); // For TextureMode, don't know why the UV.y doesn't look linear
 
     return o * vec4(1, 1, 1, alpha);
 }
