@@ -346,7 +346,7 @@ int main(int argc, char** argv)
                 if (hovering_cover) {
                     if (current_scale < scale)
                         current_scale += GetFrameTime()*60*((scale-current_scale)*0.25f);
-                    if (current_scale > 1.04f) current_scale = 1.04f;
+                    if (current_scale > scale) current_scale = scale;
                     dest.width = current_scale*rectSize.x;
                     dest.height = current_scale*rectSize.y;
                 } else {
