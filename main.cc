@@ -270,16 +270,9 @@ int main(int argc, char** argv)
                 for (int i = 0; i < rect_count; ++i) {
                     float freq = 50*pow(2, 0.902*map_range(i, 0, rect_count, 0, 9));
                     float freq_range = std::min(freq*0.25, 800.0);
-                    // float amp = get_freq_amp(freq-freq*0.2, freq+freq*0.2, music.stream, fft_output);
                     float amp = get_freq_amp(freq-freq_range, freq+freq_range, music.stream, fft_output);
                     float rect_height = (0.6*GetScreenHeight())*amp;
                     float rect_width = ((float)ScreenWidth / rect_count)*0.2f;
-
-                    // DrawRectangleGradientV(
-                    //     ((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), ScreenHeigh-rect_height,
-                    //     rect_width, rect_height,
-                    //     Color{ 255, 255, 255, (int)(0.4*255) }, WHITE
-                    // );
 
                     // Shader mode
                     BeginShaderMode(shader_spec);
@@ -332,13 +325,6 @@ int main(int argc, char** argv)
 
                 Rectangle src_clip{0.0f, 0.0f, (float)cover.width, (float)cover.height};
                 Rectangle dest{sc_center.x, sc_center.y-(sc_center.y*0.16f), rectSize.x, rectSize.y};
-                // DrawTexturePro(
-                //     cover_frame,
-                //     Rectangle{0.0f, 0.0f, 1, 1}, 
-                //     Rectangle{sc_center.x, sc_center.y-(sc_center.y*0.08f), 1.008f*rectSize.x, 1.008f*rectSize.y}, 
-                //     Vector2{1.008f*dest.width/2.0f, 1.008f*dest.height/2.0f}, 
-                //     0.0f, WHITE
-                // );
 
                 bool hovering_cover = CheckCollisionPointRec(
                     GetMousePosition(), Rectangle{dest.x-(rectSize.x/2.0), dest.y-(rectSize.y/2.0), rectSize.x, rectSize.y}
