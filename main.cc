@@ -54,6 +54,7 @@ int main(int argc, char** argv)
     rb_init(&ring_buffer, FFT_SIZE);
     // SetConfigFlags(FLAG_WINDOW_UNDECORATED);
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(ScreenWidth, ScreenHeight, "FFT Analyzer");
     SetWindowState(FLAG_WINDOW_ALWAYS_RUN);
     ScreenWidth = GetMonitorWidth(current_monitor)*0.8;
