@@ -91,7 +91,6 @@ int main(int argc, char** argv)
 
     Shader shader = LoadShader(0, "rounded_rect.fs");
     Shader shader_spec = LoadShader(0, "spectrum_color.fs");
-    SetShapesTexture(cover, (Rectangle){ 0, 0, 1, 1 });
     Shader shader_glow = LoadShader(0, "glow.fs");
 
     GuiLoadStyleDark();
