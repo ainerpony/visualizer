@@ -369,8 +369,8 @@ int main(int argc, char** argv)
             // Draw slider bar
             float music_time_played = (music.ctxData)?GetMusicTimePlayed(music):0.0f;
             float music_length = (music.ctxData)?GetMusicTimeLength(music):0.0f;
-            Rectangle rect_slider_bar = { (ScreenWidth/2.0)-(cover.width*((ScreenHeight*0.44f)/cover.height)/2), ScreenHeight*(1-0.3), cover.width*((ScreenHeight*0.44f)/cover.height), ScreenHeight*0.015 };
-            Rectangle rect_slider_box = { (ScreenWidth/2.0)-(cover.width*((ScreenHeight*0.5f)/cover.height)/2), rect_slider_bar.y-(5.0*rect_slider_bar.height-rect_slider_bar.height/2)/2, cover.width*((ScreenHeight*0.5f)/cover.height), 5.0*rect_slider_bar.height };
+            Rectangle rect_slider_bar = { (ScreenWidth/2.0)-(cover.width*((ScreenHeight*0.44f)/cover.height)/2), ScreenHeight*(1-0.3), cover.width*((ScreenHeight*0.44f)/cover.height), ScreenHeight*0.009 };
+            Rectangle rect_slider_box = { (ScreenWidth/2.0)-(cover.width*((ScreenHeight*0.5f)/cover.height)/2), rect_slider_bar.y-(8.0*rect_slider_bar.height-rect_slider_bar.height/2)/2, cover.width*((ScreenHeight*0.5f)/cover.height), 8.0*rect_slider_bar.height };
             bool hover_slider = CheckCollisionPointRec(GetMousePosition(), rect_slider_box);
             static float slider_scale = 1.0f;
 
