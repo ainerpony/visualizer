@@ -384,13 +384,46 @@ int main(int argc, char** argv)
                 rect_slider_bar.width *= slider_scale;
                 rect_slider_bar.x = (ScreenWidth/2.0)-(rect_slider_bar.width/2.0);
             }
-            if (slider_scale > 0)
+            if (slider_scale > 0) {
+                GuiSetAlpha(0.0f); // Disable the visibility of GuiSliderBar
                 GuiSliderBar(
                     rect_slider_bar, 
                     TextFormat("%02d:%02d", (int)(music_time_played/60), (int)music_time_played%60), 
                     TextFormat("%02d:%02d", (int)(music_length/60), ((int)music_length % 60)), 
                     &music_time_played, 0.0f, music_length
                 );
+                GuiSetAlpha(1.0f);
+                // Draw new slider bar cover on it
+                Rectangle x = rect_slider_bar; // Rectangle for new progress bar
+                x.width *= music_time_played/music_length;
+                DrawRectangleRounded(rect_slider_bar, 1.0f, 24, Color{ 255, 255, 255, int(255*0.25*std::pow(slider_scale, 1/2.0)) });
+                if (x.width < x.height)
+                    DrawCircle(x.x+x.width/2, x.y+x.height/2, x.width/2, Color{ 255, 255, 255, int(255*std::pow(slider_scale, 1/2.0))});
+                else
+                    DrawRectangleRounded(x, 1.0f, 24, Color{ 255, 255, 255, int(255*std::pow(slider_scale, 1/2.0)) });
+
+                // Draw slider bar text
+                float font_size = int(x.height*2.0+0.5);
+                Vector2 text_dimension = MeasureTextEx(font_inter, "00:00", font_size, 1);
+                // Text Left
+                DrawTextEx(
+                    font_inter,
+                    TextFormat("%02d:%02d", (int)(music_time_played/60), (int)music_time_played%60),
+                    Vector2{((x.x-(text_dimension.x+0.05*rect_slider_bar.width))+0.5f), int((x.y-text_dimension.y/3.75))},
+                    font_size,
+                    1,
+                    Color{ 255, 255, 255, int(255*0.5*std::pow(slider_scale, 1/2.0)) }
+                );
+                // Text Right
+                DrawTextEx(
+                    font_inter,
+                    TextFormat("%02d:%02d", (int)(music_length/60), ((int)music_length % 60)),
+                    Vector2{((x.x+rect_slider_bar.width + 0.05*rect_slider_bar.width)+0.5f), int((x.y-text_dimension.y/3.75))},
+                    font_size,
+                    1,
+                    Color{ 255, 255, 255, int(255*0.5*std::pow(slider_scale, 1/2.0)) }
+                );
+            }
 
             if (music.ctxData != nullptr && abs(music_time_played-GetMusicTimePlayed(music))>0.5f) SeekMusicStream(music, music_time_played);
 
