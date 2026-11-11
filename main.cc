@@ -94,6 +94,9 @@ int main(int argc, char** argv)
     Shader shader_glow = LoadShader(0, "glow.fs");
 
     GuiLoadStyleDark();
+    Font font_inter = LoadFontEx("Inter-28pt-Medium.ttf", 64, nullptr, 0);
+    GenTextureMipmaps(&font_inter.texture);
+    SetTextureFilter(font_inter.texture, TEXTURE_FILTER_TRILINEAR);
 
     SetTargetFPS(60);
     std::cout << "\033[?25l";
