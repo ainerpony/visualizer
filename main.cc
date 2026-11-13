@@ -358,7 +358,7 @@ int main(int argc, char** argv)
             Vector2 slider_position = {(ScreenWidth/2.0)-(cover.width*((ScreenHeight*0.44f)/cover.height)/2), ScreenHeight*(1-0.3)};
             Vector2 slider_size = {cover.width*((ScreenHeight*0.44f)/cover.height), ScreenHeight*0.0085};
             Rectangle rect_slider_bar = { slider_position.x, slider_position.y, slider_size.x, slider_size.y };
-            Rectangle rect_slider_box = { (ScreenWidth/2.0)-(cover.width*((ScreenHeight*0.5f)/cover.height)/2), rect_slider_bar.y-(8.0*rect_slider_bar.height-rect_slider_bar.height/2)/2, cover.width*((ScreenHeight*0.5f)/cover.height), 8.0*rect_slider_bar.height };
+            Rectangle rect_slider_box = { (ScreenWidth/2.0)-(1.25*cover.width*((ScreenHeight*0.5f)/cover.height)/2), rect_slider_bar.y-(8.0*rect_slider_bar.height-rect_slider_bar.height/2)/2, 1.25*cover.width*((ScreenHeight*0.5f)/cover.height), 14.0*rect_slider_bar.height };
             bool hover_slider = CheckCollisionPointRec(GetMousePosition(), rect_slider_box);
             static float slider_scale = 1.0f;
 
