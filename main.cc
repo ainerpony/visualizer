@@ -360,22 +360,49 @@ int main(int argc, char** argv)
             Rectangle rect_slider_bar = { slider_position.x, slider_position.y, slider_size.x, slider_size.y };
             Rectangle rect_slider_box = { (ScreenWidth/2.0)-(1.25*cover.width*((ScreenHeight*0.5f)/cover.height)/2), rect_slider_bar.y-(8.0*rect_slider_bar.height-rect_slider_bar.height/2)/2, 1.25*cover.width*((ScreenHeight*0.5f)/cover.height), 14.0*rect_slider_bar.height };
             bool hover_slider = CheckCollisionPointRec(GetMousePosition(), rect_slider_box);
-            static float slider_scale = 1.0f;
+            static float slider_scale = 1.0f; static float hove_slider_scale = 1.0f; static float scale_target = 1.10f;
 
             if (hover_slider) {
                 slider_scale = (slider_scale >= 1.0f)? 1.0f:slider_scale+(60*GetFrameTime())*(0.25*(1-slider_scale));
                 if (slider_scale > 1.0f) slider_scale = 1.0f;
                 rect_slider_bar.width *= slider_scale;
                 rect_slider_bar.x = (ScreenWidth/2.0)-(rect_slider_bar.width/2.0);
+
+                // Slider hover aniamtion
+                rect_slider_bar.width  *= hove_slider_scale;
+                rect_slider_bar.height *= std::pow(hove_slider_scale, 1);
+                // Update the position after scaling slider bar
+                rect_slider_bar.x = slider_position.x+(slider_size.x-rect_slider_bar.width)/2;
+                rect_slider_bar.y = slider_position.y+(slider_size.y-rect_slider_bar.height)/2;
+                // Update slider skin scale coefficient after update the size of slider, so the collitsion check should work properly
+                if (CheckCollisionPointRec(GetMousePosition(), rect_slider_bar)) {
+                    if (hove_slider_scale < scale_target)
+                        hove_slider_scale += GetFrameTime()*60*((scale_target-hove_slider_scale)*0.2f);
+                    if (hove_slider_scale > scale_target) hove_slider_scale = scale_target;
+                } else {
+                    if (hove_slider_scale > 1.0f && !IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+                        hove_slider_scale -= GetFrameTime()*60*((hove_slider_scale-1.0)*0.2f);
+                    if (hove_slider_scale < 1.0f) hove_slider_scale = 1.0f;
+                }
             } else {
                 slider_scale = (slider_scale <= 0.01f)? 0.0f:slider_scale-(60*GetFrameTime())*((1.0/2*std::pow(slider_scale-1, 2)+0.025));
                 rect_slider_bar.width *= slider_scale;
+                rect_slider_bar.height *= slider_scale;
                 rect_slider_bar.x = (ScreenWidth/2.0)-(rect_slider_bar.width/2.0);
+                rect_slider_bar.y = slider_position.y+(slider_size.y-rect_slider_bar.height)/2;
             }
             if (slider_scale > 0) {
                 GuiSetAlpha(0.0f); // Disable the visibility of GuiSliderBar
+                Rectangle rect_slider_bar1 = rect_slider_bar; // A copy used to eliminate animation transitions
+                // NOTE: The scale of the real slider bar should update immediately, otherwise the slider bar will hard to drag
+                if (rect_slider_bar1.width > slider_size.x) {
+                    rect_slider_bar1.width = slider_size.x*scale_target;
+                    rect_slider_bar1.height = slider_size.y*scale_target;
+                    rect_slider_bar1.x = slider_position.x+(slider_size.x-rect_slider_bar1.width)/2;
+                    rect_slider_bar1.y = slider_position.y+(slider_size.y-rect_slider_bar1.height)/2;
+                }
                 GuiSliderBar(
-                    rect_slider_bar, 
+                    rect_slider_bar1, 
                     TextFormat("%02d:%02d", (int)(music_time_played/60), (int)music_time_played%60), 
                     TextFormat("%02d:%02d", (int)(music_length/60), ((int)music_length % 60)), 
                     &music_time_played, 0.0f, music_length
