@@ -198,6 +198,18 @@ int main(int argc, char** argv)
                 }
             }
 
+            // Event: Skip Forward/Back
+            if (IsKeyPressed(KEY_LEFT)) {
+                float to_time = GetMusicTimePlayed(music)-5.0f;
+                if (to_time < 0.0f) to_time = 0.0f;
+                SeekMusicStream(music, to_time);
+            }
+            if (IsKeyPressed(KEY_RIGHT)) {
+                float to_time = GetMusicTimePlayed(music)+5.0f;
+                if (to_time > GetMusicTimeLength(music)) to_time = GetMusicTimeLength(music);
+                SeekMusicStream(music, to_time);
+            }
+
             // Event: Enable shuffle play
             if (IsKeyPressed(KEY_S)) {
                 if (is_shuffle)
