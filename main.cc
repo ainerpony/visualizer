@@ -4,6 +4,7 @@
 #include <mutex>
 #include <algorithm>
 #include <string>
+#include <filesystem>
 #include <random>
 
 #include <cstdio>
@@ -471,7 +472,7 @@ int main(int argc, char** argv)
             // Draw slider bar
             float music_time_played = (music.ctxData)?GetMusicTimePlayed(music):0.0f;
             float music_length = (music.ctxData)?GetMusicTimeLength(music):0.0f;
-            Vector2 slider_position = {(ScreenWidth/2.0)-(cover.width*((ScreenHeight*0.44f)/cover.height)/2), ScreenHeight*(1-0.3)};
+            Vector2 slider_position = {(ScreenWidth/2.0)-(cover.width*((ScreenHeight*0.44f)/cover.height)/2), ScreenHeight*(0.76)};
             Vector2 slider_size = {cover.width*((ScreenHeight*0.44f)/cover.height), ScreenHeight*0.0085};
             Rectangle rect_slider_bar = { slider_position.x, slider_position.y, slider_size.x, slider_size.y };
             Rectangle rect_slider_box = { (ScreenWidth/2.0)-(1.25*cover.width*((ScreenHeight*0.5f)/cover.height)/2), rect_slider_bar.y-(8.0*rect_slider_bar.height-rect_slider_bar.height/2)/2, 1.25*cover.width*((ScreenHeight*0.5f)/cover.height), 14.0*rect_slider_bar.height };
@@ -554,6 +555,37 @@ int main(int argc, char** argv)
                     1,
                     Color{ 255, 255, 255, int(255*0.5*std::pow(slider_scale, 1/2.0)) }
                 );
+                // Draw meta data
+                if (IsMusicValid(music)) {
+                    float font_size = int(ScreenHeight*0.025);
+                    std::string songPath = play_list.at(song_index);
+
+                    std::string songTitle = get_meta_data(songPath.c_str()).at(0);
+                    std::filesystem::path p = songPath;
+                    if (songTitle.empty()) songTitle = p.stem().string();
+
+                    std::string songArtist = get_meta_data(songPath.c_str()).at(1);
+
+                    Vector2 text_size_title  = MeasureTextEx(font_inter, songTitle.c_str(), font_size, slider_scale*1.5f);
+                    Vector2 text_size_artist = MeasureTextEx(font_inter, songArtist.c_str(), font_size, slider_scale*1.5f);
+
+                    Vector2 title_pos{(ScreenWidth/2.0 - text_size_title.x/2.0), (slider_position.y-slider_size.y-text_size_title.y*2.5)};
+                    if (slider_scale >= 1) {title_pos.x = int(title_pos.x); title_pos.y = int(title_pos.y);}
+                    DrawTextEx(
+                        font_inter, songTitle.c_str(),
+                        title_pos,
+                        font_size, slider_scale*1,
+                        Color{ 255, 255, 255, slider_scale*0.8*255 }
+                    );
+                    Vector2 artist_pos{(ScreenWidth/2.0 - text_size_artist.x/2.0), (slider_position.y-slider_size.y-text_size_artist.y*1.25)};
+                    if (slider_scale >= 1) {artist_pos.x = int(artist_pos.x); artist_pos.y = int(artist_pos.y);}
+                    DrawTextEx(
+                        font_inter, songArtist.c_str(),
+                        artist_pos,
+                        font_size, slider_scale*1,
+                        Color{ 255, 255, 255, slider_scale*0.5*255 }
+                    );
+                }
             }
 
             if (music.ctxData != nullptr && abs(music_time_played-GetMusicTimePlayed(music))>0.5f) SeekMusicStream(music, music_time_played);

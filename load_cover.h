@@ -5,6 +5,9 @@
 #include "taglib/taglib/flac/flacfile.h"
 #include "taglib/tag.h"
 
+#include <vector>
+#include <string>
+
 Image load_cover(const char * filePath)
 {
     TagLib::FileRef f(filePath);
@@ -36,4 +39,20 @@ Image load_cover(const char * filePath)
 
     TraceLog(LOG_INFO, "TAGLIB: Can't load audio cover from metadata");
     return GenImageColor(1, 1, CLITERAL(Color){ 32, 32, 32, 0 });
+}
+
+// Returns an vector containing metadata: `[title, artist, album]`
+std::vector<std::string> get_meta_data(const char *filePath)
+{
+    TagLib::FileRef f(filePath);
+    std::vector<std::string> meta_data(3, "");
+
+    if (!f.isNull() && f.tag()) {
+        auto tag = f.tag();
+        meta_data.at(0) = tag->title().to8Bit();
+        meta_data.at(1) = tag->artist().to8Bit();
+        meta_data.at(2) = tag->album().to8Bit();
+    }
+
+    return meta_data;
 }
