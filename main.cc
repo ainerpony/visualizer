@@ -838,7 +838,7 @@ bool reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const cha
 
         load_cover_from_file(cover, cover_bg, filePath);
 
-        music = droppedFile;
+        music = droppedFile; music.looping = false;
         PlayMusicStream(music);
         AttachAudioStreamProcessor(music.stream, callback);
 
