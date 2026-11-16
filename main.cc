@@ -314,20 +314,20 @@ int main(int argc, char** argv)
             // Draw Cover
             BeginShaderMode(shader);
                 // apply new rectSize to frag shader
-                Vector2 rectSize = (Vector2){ int(cover.width*((ScreenHeight*0.47f)/cover.height)), int(ScreenHeight*0.47f) };
                 float radius = 22.0f;
+                Vector2 coverSize = (Vector2){ int(cover.width*((ScreenHeight*0.47f)/cover.height)), int(ScreenHeight*0.47f) };
 
                 int sizeLoc = GetShaderLocation(shader, "rectSize");
                 int radiusLoc = GetShaderLocation(shader, "radius");
 
-                SetShaderValue(shader, sizeLoc, &rectSize, SHADER_UNIFORM_VEC2);
+                SetShaderValue(shader, sizeLoc, &coverSize, SHADER_UNIFORM_VEC2);
                 SetShaderValue(shader, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
 
                 Rectangle src_clip{0.0f, 0.0f, (float)cover.width, (float)cover.height};
-                Rectangle dest{sc_center.x, sc_center.y-(sc_center.y*0.16f), rectSize.x, rectSize.y};
+                Rectangle cover_transfrom{sc_center.x, sc_center.y-(sc_center.y*0.16f), coverSize.x, coverSize.y};
 
                 bool hovering_cover = CheckCollisionPointRec(
-                    GetMousePosition(), Rectangle{dest.x-(rectSize.x/2.0), dest.y-(rectSize.y/2.0), rectSize.x, rectSize.y}
+                    GetMousePosition(), Rectangle{cover_transfrom.x-(coverSize.x/2.0), cover_transfrom.y-(coverSize.y/2.0), coverSize.x, coverSize.y}
                 );
                 static float scale = 1.04f;
                 static float current_scale = 1.0f;
@@ -335,18 +335,18 @@ int main(int argc, char** argv)
                     if (current_scale < scale)
                         current_scale += GetFrameTime()*60*((scale-current_scale)*0.25f);
                     if (current_scale > scale) current_scale = scale;
-                    dest.width = current_scale*rectSize.x;
-                    dest.height = current_scale*rectSize.y;
+                    cover_transfrom.width = current_scale*coverSize.x;
+                    cover_transfrom.height = current_scale*coverSize.y;
                 } else {
                     if (current_scale > 1.0f)
                         current_scale = (current_scale<=1.0f)? 1.0f:(current_scale-=GetFrameTime()*60*((current_scale-1.0f)*0.25f));
                     if (current_scale < 1.0f) current_scale = 1.0f;
-                    dest.width = current_scale*rectSize.x;
-                    dest.height = current_scale*rectSize.y;
+                    cover_transfrom.width = current_scale*coverSize.x;
+                    cover_transfrom.height = current_scale*coverSize.y;
                 }
 
                 DrawTexturePro(
-                    cover, src_clip, dest, Vector2{dest.width/2.0f, dest.height/2.0f}, 0.0f, WHITE
+                    cover, src_clip, cover_transfrom, Vector2{cover_transfrom.width/2.0f, cover_transfrom.height/2.0f}, 0.0f, WHITE
                 );
             EndShaderMode();
 
