@@ -4,6 +4,7 @@
 #include <mutex>
 #include <algorithm>
 #include <string>
+#include <random>
 
 #include <cstdio>
 #include <math.h>
@@ -74,7 +75,13 @@ int main(int argc, char** argv)
     SetWindowIcon(icon);
     UnloadImage(icon);
 
-    Music music = {0};
+    Music music = {0}; music.looping = false;
+    bool is_paused  = false;   // Indicate whether the audio was paused via shortcut
+    bool is_shuffle = false;   // Enable shuffle play
+    std::vector<bool> shuffed; // Mark the indices that have already been used in a round
+    std::vector<std::string> play_list;
+    int song_index = 0;
+
     Image img_cover = GenImageColor(1, 1, BLANK);; // cover load from audio metadata
     Texture cover = LoadTextureFromImage(img_cover);
     SetTextureFilter(cover, TEXTURE_FILTER_BILINEAR);
@@ -113,7 +120,7 @@ int main(int argc, char** argv)
 
             load_cover_from_file(cover, cover_bg, argv[1]);
 
-            music = droppedFile;
+            music = droppedFile; music.looping = false;
             PlayMusicStream(music);
             AttachAudioStreamProcessor(music.stream, callback);
 
@@ -128,8 +135,50 @@ int main(int argc, char** argv)
         // Event: file drop
         if (IsFileDropped()) {
             FilePathList droppedFiles = LoadDroppedFiles();
+            Music file = {0};
 
-            reload_music(music, cover, cover_bg, *droppedFiles.paths);
+            std::vector<std::string> new_play_list;
+
+            for (int i=0; i < droppedFiles.count; ++i) {
+                const char *filePath = droppedFiles.paths[i];
+
+                if (IsPathFile(filePath)) {
+                    file = LoadMusicStream(filePath);
+                    if (IsMusicValid(file)) {
+                        new_play_list.push_back(filePath);
+                        UnloadMusicStream(file);
+                        std::cout << "[INFO]: [FILEIO]: Load Music File: " << filePath << std::endl;
+                    }
+                }
+                // Retrieve audio files from the folder; subfolders will not be included.
+                else if (IsPathDirectory(filePath)) {
+                    std::cout << "[INFO]: [FILEIO]: Load path: " << filePath << std::endl;
+                    FilePathList directoryFiles = LoadDirectoryFiles(filePath);
+                    for (int j = 0; j < directoryFiles.count; ++j) {
+                        const char *dirFilePath = directoryFiles.paths[j];
+                        std::cout << "[INFO]: [FILEIO]: Load path: " << dirFilePath << std::endl;
+
+                        if (IsPathFile(dirFilePath)) {
+                            file = LoadMusicStream(dirFilePath);
+
+                            if (IsMusicValid(file)) {
+                                new_play_list.push_back(dirFilePath);
+                                UnloadMusicStream(file);
+                                std::cout << "[INFO]: [FILEIO]: Load Music File: " << dirFilePath << std::endl;
+                            }
+                        }
+                    }
+                    UnloadDirectoryFiles(directoryFiles);
+                }
+            }
+
+            std::sort(new_play_list.begin(), new_play_list.end());
+
+            if (new_play_list.size() >= 1) {
+                play_list.clear(); song_index = 0;
+                play_list = new_play_list; shuffed.clear(); shuffed.resize(play_list.size());
+                reload_music(music, cover, cover_bg, play_list.at(song_index).c_str());
+            }
 
             UnloadDroppedFiles(droppedFiles);
         }
@@ -140,10 +189,65 @@ int main(int argc, char** argv)
             update_fft_buffer(fft_output);
 
             if (IsKeyPressed(KEY_SPACE)) {
-                if (IsMusicStreamPlaying(music))
+                if (IsMusicStreamPlaying(music)) {
                     PauseMusicStream(music);
-                else
+                    is_paused = true;
+                } else {
                     ResumeMusicStream(music);
+                    is_paused = false;
+                }
+            }
+
+            // Event: Enable shuffle play
+            if (IsKeyPressed(KEY_S)) {
+                if (is_shuffle)
+                    is_shuffle = false;
+                else
+                    is_shuffle = true;
+            }
+
+            // Gen random value for shuffle play
+            // NOTE: An index that has been used will not appear again until the next round.
+            auto get_random_index = [&shuffed, &play_list, song_index] () -> int {
+                std::random_device rd;
+                std::mt19937 gen(rd());
+                std::uniform_int_distribution<int> distrib(0, play_list.size()-1);
+                int random_index = distrib(gen);
+                bool is_all_used = true;
+
+                shuffed.at(song_index) = true;
+                is_all_used = std::all_of(shuffed.begin(), shuffed.end(), [](int val) {
+                    return val == true;
+                });
+                if (is_all_used) {
+                    std::fill(shuffed.begin(), shuffed.end(), false);
+                    std::clog << "[INFO]: shuffed: Refresh all index flag to false" << std::endl;
+                }
+
+                for (int i = 0; i < 100; ++i) {
+                    if (!shuffed.at(random_index)) break;
+                    random_index = distrib(gen);
+                }
+                shuffed.at(random_index) = true;
+                return random_index;
+            };
+
+            // Event: auto play next music from playlist after current music finished
+            if (!IsMusicStreamPlaying(music) && !is_paused) {
+                song_index = ((is_shuffle)?(get_random_index()):(song_index + 1)) % play_list.size();
+                reload_music(music, cover ,cover_bg, play_list[song_index].c_str());
+                std::cout << "[INFO]: New song index: " << song_index << " isUsed: " << shuffed.at(song_index) << std::endl;
+            }
+            // Event: play next song through hot key
+            if ((IsKeyDown(KEY_LEFT_CONTROL)||IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_LEFT)) {
+                song_index = ((is_shuffle)?(get_random_index()):(song_index - 1)) % play_list.size();
+                reload_music(music, cover ,cover_bg, play_list[song_index].c_str());
+                std::cout << "[INFO]: New song index: " << song_index << " isUsed: " << shuffed.at(song_index) << std::endl;
+            }
+            if ((IsKeyDown(KEY_LEFT_CONTROL)||IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_RIGHT)) {
+                song_index = ((is_shuffle)?(get_random_index()):(song_index + 1)) % play_list.size();
+                reload_music(music, cover ,cover_bg, play_list[song_index].c_str());
+                std::cout << "[INFO]: New song index: " << song_index << " isUsed: " << shuffed.at(song_index) << std::endl;
             }
         }
 
@@ -226,7 +330,7 @@ int main(int argc, char** argv)
         }
 
         event_drag_window();
-        std::printf("FPS: %-6d Time: %.2fs\r", GetFPS(), GetTime());
+        std::printf("FPS: %-6d Song: %d/%-4d  isPaused:%-4d isShuffle: %d  Time: %.2fs\r", GetFPS(), song_index+1, play_list.size(), is_paused, is_shuffle, GetTime());
 
         BeginDrawing();
             ScreenWidth = GetScreenWidth();
