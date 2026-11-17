@@ -542,6 +542,11 @@ int main(int argc, char** argv)
                 // Draw new slider bar cover on it
                 Rectangle x = rect_slider_bar; // Rectangle for new progress bar
                 x.width *= music_time_played/music_length;
+                bool is_animation_done = (slider_scale == 1) && (hove_slider_scale == scale_target || hove_slider_scale == slider_scale);
+                if (is_animation_done) {
+                    rect_slider_bar.width = int(rect_slider_bar.width);
+                    rect_slider_bar.height = int(rect_slider_bar.height);
+                }
                 DrawRectangleRounded(rect_slider_bar, 1.0f, 24, Color{ 255, 255, 255, int(255*0.20*std::pow(slider_scale, 1/2.0)) });
                 if (x.width < x.height)
                     DrawCircle(x.x+x.width/2.0, x.y+x.height/2.0, x.width/2.0, Color{ 255, 255, 255, int(0.98*255*std::pow(slider_scale, 1/2.0))});
@@ -549,10 +554,15 @@ int main(int argc, char** argv)
                     DrawRectangleRounded(x, 1.0f, 24, Color{ 255, 255, 255, int(0.98*255*std::pow(slider_scale, 1/2.0)) });
 
                 // Draw slider bar text
-                float font_size = int(x.height*2.0+0.5);
+                float font_size = (x.height*2.25);
                 Vector2 text_dimension = MeasureTextEx(font_inter, "00:00", font_size, 1);
                 Vector2 textLeftSize = Vector2{((x.x-(text_dimension.x+0.05*rect_slider_bar.width))+0.5f), ((x.y-(text_dimension.y-x.height)/2))};
                 Vector2 textRightSize = Vector2{((x.x+rect_slider_bar.width + 0.05*rect_slider_bar.width)+0.5f), int((x.y-(text_dimension.y-x.height)/2))};
+                if (is_animation_done) {
+                    textLeftSize.x = int(textLeftSize.x); textLeftSize.y = int(textLeftSize.y);
+                    textRightSize.x = int(textRightSize.x); textRightSize.y = int(textRightSize.y);
+                    font_size = int(font_size);
+                }
                 // Text Left
                 DrawTextEx(
                     font_inter,
