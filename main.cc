@@ -462,6 +462,10 @@ int main(int argc, char** argv)
                     cover_transfrom.height = current_scale*coverSize.y;
                 }
 
+                if (current_scale == 1.0f || current_scale == scale) {
+                    cover_transfrom.width  = int(cover_transfrom.width);
+                    cover_transfrom.height = int(cover_transfrom.height);
+                }
                 DrawTexturePro(
                     cover, src_clip, cover_transfrom, Vector2{cover_transfrom.width/2.0f, cover_transfrom.height/2.0f}, 0.0f, WHITE
                 );
