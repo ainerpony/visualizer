@@ -342,6 +342,16 @@ int main(int argc, char** argv)
             SetTextureWrap(glow.texture, TEXTURE_WRAP_CLAMP);
         }
 
+        // Event: Hide idle cursor
+        static float cursor_idle_time = 0.0f;
+        if (GetMouseDelta().x == 0.0f && GetMouseDelta().y == 0.0f) {
+            cursor_idle_time += GetFrameTime();
+            if (cursor_idle_time >= 1.0f && IsMusicValid(music) && IsMusicStreamPlaying(music)) HideCursor();
+        } else {
+            cursor_idle_time = 0.0f;
+            ShowCursor();
+        }
+
         event_drag_window();
         std::printf("FPS: %-6d Song: %d/%-4d  isPaused:%-4d isShuffle: %d  Time: %.2fs\r", GetFPS(), song_index+1, play_list.size(), is_paused, is_shuffle, GetTime());
 
