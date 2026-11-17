@@ -399,7 +399,7 @@ int main(int argc, char** argv)
                     float freq_range = std::min(freq*0.25, 800.0);
                     float amp = get_freq_amp(freq-freq_range, freq+freq_range, music.stream, fft_output);
                     float rect_height = (0.6*GetScreenHeight())*amp;
-                    float rect_width = ((float)ScreenWidth / rect_count)*0.2f;
+                    float rect_width = int(((float)ScreenWidth / rect_count)*0.2f);
 
                     // Shader mode
                     BeginShaderMode(shader_spec);
