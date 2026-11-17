@@ -542,11 +542,11 @@ int main(int argc, char** argv)
                 // Draw new slider bar cover on it
                 Rectangle x = rect_slider_bar; // Rectangle for new progress bar
                 x.width *= music_time_played/music_length;
-                DrawRectangleRounded(rect_slider_bar, 1.0f, 24, Color{ 255, 255, 255, int(255*0.25*std::pow(slider_scale, 1/2.0)) });
+                DrawRectangleRounded(rect_slider_bar, 1.0f, 24, Color{ 255, 255, 255, int(255*0.20*std::pow(slider_scale, 1/2.0)) });
                 if (x.width < x.height)
-                    DrawCircle(x.x+x.width/2, x.y+x.height/2, x.width/2, Color{ 255, 255, 255, int(255*std::pow(slider_scale, 1/2.0))});
+                    DrawCircle(x.x+x.width/2.0, x.y+x.height/2.0, x.width/2.0, Color{ 255, 255, 255, int(0.98*255*std::pow(slider_scale, 1/2.0))});
                 else
-                    DrawRectangleRounded(x, 1.0f, 24, Color{ 255, 255, 255, int(255*std::pow(slider_scale, 1/2.0)) });
+                    DrawRectangleRounded(x, 1.0f, 24, Color{ 255, 255, 255, int(0.98*255*std::pow(slider_scale, 1/2.0)) });
 
                 // Draw slider bar text
                 float font_size = int(x.height*2.0+0.5);
