@@ -236,6 +236,10 @@ int main(int argc, char** argv)
                     std::fill(shuffed.begin(), shuffed.end(), false);
                     std::clog << "[INFO]: shuffed: Refresh all index flag to false" << std::endl;
                 }
+                // Prevent the same song from playing next/previous when the playlist contains few tracks
+                if (play_list.size() > 1) {
+                    shuffed.at(song_index) = true;
+                }
 
                 for (int i = 0; i < 100; ++i) {
                     if (!shuffed.at(random_index)) break;
