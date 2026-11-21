@@ -561,10 +561,8 @@ int main(int argc, char** argv)
                 float font_size = (x.height*2.25);
                 Vector2 text_dimension = MeasureTextEx(font_inter, "00:00", font_size, 1);
                 Vector2 textLeftPosi = Vector2{((x.x-(text_dimension.x+0.05*rect_slider_bar.width))+0.5f), ((x.y-(text_dimension.y-x.height)/2))};
-                Vector2 textRightPosi = Vector2{((x.x+rect_slider_bar.width + 0.05*rect_slider_bar.width)+0.5f), int((x.y-(text_dimension.y-x.height)/2))};
+                Vector2 textRightPosi = Vector2{((x.x+rect_slider_bar.width + 0.05*rect_slider_bar.width)+0.5f), (x.y-(text_dimension.y-x.height)/2)};
                 if (is_animation_done) {
-                    textLeftSize.x = int(textLeftSize.x); textLeftSize.y = int(textLeftSize.y);
-                    textRightSize.x = int(textRightSize.x); textRightSize.y = int(textRightSize.y);
                     font_size = int(font_size);
                 }
                 // Text Left
