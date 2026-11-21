@@ -603,7 +603,7 @@ int main(int argc, char** argv)
                         font_inter, songTitle.c_str(),
                         title_pos,
                         font_size, slider_scale*1,
-                        Color{ 255, 255, 255, slider_scale*0.8*255 }
+                        Color{ 255, 255, 255, slider_scale*0.92*255 }
                     );
                     Vector2 artist_pos{(ScreenWidth/2.0 - text_size_artist.x/2.0), (slider_position.y-slider_size.y-text_size_artist.y*1.25)};
                     if (slider_scale >= 1) {artist_pos.x = int(artist_pos.x); artist_pos.y = int(artist_pos.y);}
