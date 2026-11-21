@@ -560,8 +560,8 @@ int main(int argc, char** argv)
                 // Draw slider bar text
                 float font_size = (x.height*2.25);
                 Vector2 text_dimension = MeasureTextEx(font_inter, "00:00", font_size, 1);
-                Vector2 textLeftSize = Vector2{((x.x-(text_dimension.x+0.05*rect_slider_bar.width))+0.5f), ((x.y-(text_dimension.y-x.height)/2))};
-                Vector2 textRightSize = Vector2{((x.x+rect_slider_bar.width + 0.05*rect_slider_bar.width)+0.5f), int((x.y-(text_dimension.y-x.height)/2))};
+                Vector2 textLeftPosi = Vector2{((x.x-(text_dimension.x+0.05*rect_slider_bar.width))+0.5f), ((x.y-(text_dimension.y-x.height)/2))};
+                Vector2 textRightPosi = Vector2{((x.x+rect_slider_bar.width + 0.05*rect_slider_bar.width)+0.5f), int((x.y-(text_dimension.y-x.height)/2))};
                 if (is_animation_done) {
                     textLeftSize.x = int(textLeftSize.x); textLeftSize.y = int(textLeftSize.y);
                     textRightSize.x = int(textRightSize.x); textRightSize.y = int(textRightSize.y);
@@ -571,7 +571,7 @@ int main(int argc, char** argv)
                 DrawTextEx(
                     font_inter,
                     TextFormat("%02d:%02d", (int)(music_time_played/60), (int)music_time_played%60),
-                    textLeftSize,
+                    textLeftPosi,
                     font_size,
                     1,
                     Color{ 255, 255, 255, int(255*0.5*std::pow(slider_scale, 1/2.0)) }
@@ -580,7 +580,7 @@ int main(int argc, char** argv)
                 DrawTextEx(
                     font_inter,
                     TextFormat("%02d:%02d", (int)(music_length/60), ((int)music_length % 60)),
-                    textRightSize,
+                    textRightPosi,
                     font_size,
                     1,
                     Color{ 255, 255, 255, int(255*0.5*std::pow(slider_scale, 1/2.0)) }
