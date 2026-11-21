@@ -551,11 +551,11 @@ int main(int argc, char** argv)
                     rect_slider_bar.width = int(rect_slider_bar.width);
                     rect_slider_bar.height = int(rect_slider_bar.height);
                 }
-                DrawRectangleRounded(rect_slider_bar, 1.0f, 24, Color{ 255, 255, 255, int(255*0.20*std::pow(slider_scale, 1/2.0)) });
+                DrawRectangleRounded(rect_slider_bar, 1.0f, 24, Color{ 255, 255, 255, int(255*0.12*std::pow(slider_scale, 1/2.0)) });
                 if (x.width < x.height)
-                    DrawCircle(x.x+x.width/2.0, x.y+x.height/2.0, x.width/2.0, Color{ 255, 255, 255, int(0.98*255*std::pow(slider_scale, 1/2.0))});
+                    DrawCircle(x.x+x.width/2.0, x.y+x.height/2.0, x.width/2.0, Color{ 255, 255, 255, int(0.85*255*std::pow(slider_scale, 1/2.0))});
                 else
-                    DrawRectangleRounded(x, 1.0f, 24, Color{ 255, 255, 255, int(0.98*255*std::pow(slider_scale, 1/2.0)) });
+                    DrawRectangleRounded(x, 1.0f, 24, Color{ 255, 255, 255, int(0.85*255*std::pow(slider_scale, 1/2.0)) });
 
                 // Draw slider bar text
                 float font_size = (x.height*2.25);
