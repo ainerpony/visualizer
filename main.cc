@@ -287,6 +287,13 @@ int main(int argc, char** argv)
             );
 
             if (filePath) {
+                Music selectedFile = LoadMusicStream(filePath);
+                if (IsMusicValid(selectedFile)) {
+                    play_list.clear(); song_index = 0;
+                    play_list.push_back(filePath);
+                    shuffed.clear(); shuffed.resize(play_list.size());
+                }
+                UnloadMusicStream(selectedFile);
                 reload_music(music, cover, cover_bg, filePath);
             }
         }
