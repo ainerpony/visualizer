@@ -257,7 +257,9 @@ int main(int argc, char** argv)
             }
             // Event: play next song through hot key
             if ((IsKeyDown(KEY_LEFT_CONTROL)||IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_LEFT)) {
-                song_index = ((is_shuffle)?(get_random_index()):(song_index - 1)) % play_list.size();
+                song_index = ((is_shuffle)?(get_random_index()):(song_index - 1));
+                if (song_index <= -1) song_index += play_list.size();
+                song_index %= play_list.size();
                 reload_music(music, cover ,cover_bg, play_list[song_index].c_str());
                 std::cout << "[INFO]: New song index: " << song_index << " isUsed: " << shuffed.at(song_index) << std::endl;
             }
