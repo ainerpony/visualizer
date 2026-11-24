@@ -179,6 +179,7 @@ int main(int argc, char** argv)
                 play_list.clear(); song_index = 0;
                 play_list = new_play_list; shuffed.clear(); shuffed.resize(play_list.size());
                 reload_music(music, cover, cover_bg, play_list.at(song_index).c_str());
+                is_paused = false; // Prevent the automatic playback of the next track from failing while the manually pause state is true.
             }
 
             UnloadDroppedFiles(droppedFiles);
