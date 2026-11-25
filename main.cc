@@ -503,7 +503,12 @@ int main(int argc, char** argv)
             Vector2 slider_position = {(ScreenWidth/2.0)-(cover.width*((ScreenHeight*0.44f)/cover.height)/2), ScreenHeight*(0.76)};
             Vector2 slider_size = {cover.width*((ScreenHeight*0.44f)/cover.height), ScreenHeight*0.0085};
             Rectangle rect_slider_bar = { slider_position.x, slider_position.y, slider_size.x, slider_size.y };
-            Rectangle rect_slider_box = { (ScreenWidth/2.0)-(1.25*cover.width*((ScreenHeight*0.5f)/cover.height)/2), rect_slider_bar.y-(8.0*rect_slider_bar.height-rect_slider_bar.height/2)/2, 1.25*cover.width*((ScreenHeight*0.5f)/cover.height), 14.0*rect_slider_bar.height };
+
+            // Buttom UI display boundaries
+            Vector2 rect_slider_box_size { ScreenWidth*0.40f, ScreenHeight*0.20f };
+            Vector2 rect_slider_box_posi { sc_center.x-rect_slider_box_size.x/2.0f, sc_center.y+rect_slider_box_size.y*0.8 };
+            Rectangle rect_slider_box = {rect_slider_box_posi.x, rect_slider_box_posi.y, rect_slider_box_size.x, rect_slider_box_size.y};
+
             bool hover_slider = CheckCollisionPointRec(GetMousePosition(), rect_slider_box);
             static float slider_scale = 1.0f; static float hove_slider_scale = 1.0f; static float scale_target = 1.10f;
 
