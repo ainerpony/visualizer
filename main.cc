@@ -575,7 +575,14 @@ int main(int argc, char** argv)
                 GuiSetAlpha(1.0f);
                 // Draw new slider bar cover on it
                 Rectangle x = rect_slider_bar; // Rectangle for new progress bar
-                x.width *= music_time_played/music_length;
+                static float time_progress_ratio = 0.0f;
+                if (IsMusicValid(music)) {
+                    time_progress_ratio = interp_to(time_progress_ratio, music_time_played/music_length, 20);
+                } else {
+                    time_progress_ratio = 0.0f;
+                }
+                time_progress_ratio = std::clamp(time_progress_ratio, 0.0f, 1.0f);
+                x.width *= time_progress_ratio;
                 bool is_animation_done = (slider_scale == 1) && (hove_slider_scale == scale_target || hove_slider_scale == slider_scale);
                 if (is_animation_done) {
                     rect_slider_bar.width = int(rect_slider_bar.width);
