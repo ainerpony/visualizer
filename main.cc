@@ -230,7 +230,7 @@ int main(int argc, char** argv)
                 bool is_all_used = true;
 
                 shuffed.at(song_index) = true;
-                is_all_used = std::all_of(shuffed.begin(), shuffed.end(), [](int val) {
+                is_all_used = std::all_of(shuffed.begin(), shuffed.end(), [](bool val) {
                     return val == true;
                 });
                 if (is_all_used) {
