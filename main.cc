@@ -524,7 +524,8 @@ int main(int argc, char** argv)
             Rectangle rect_slider_box = {rect_slider_box_posi.x, rect_slider_box_posi.y, rect_slider_box_size.x, rect_slider_box_size.y};
 
             bool hover_slider = CheckCollisionPointRec(GetMousePosition(), rect_slider_box);
-            static float slider_scale = 1.0f; static float hove_slider_scale = 1.0f; static float scale_target = 1.10f;
+            static float slider_scale = 1.0f; // Range: 0 ~ 1
+            static float hove_slider_scale = 1.0f; static float scale_target = 1.10f;
 
             if (hover_slider) {
                 slider_scale = (slider_scale >= 1.0f)? 1.0f:slider_scale+(60*GetFrameTime())*(0.25*(1-slider_scale));
