@@ -50,7 +50,7 @@ int main(int argc, char** argv)
     int ScreenHeight = 720*1.5;
     int rect_count = 64;
 
-    Vector2 last_window_size{GetScreenWidth(), GetScreenHeight()};
+    Vector2 last_window_size{(float)GetScreenWidth(), (float)GetScreenHeight()};
     Vector2 last_window_position = GetWindowPosition();
 
     rb_init(&ring_buffer, FFT_SIZE);
@@ -393,7 +393,7 @@ int main(int argc, char** argv)
                 dest_bg,
                 Vector2{dest_bg.width/2.0f, dest_bg.height/2.0f},
                 0.0f, 
-                CLITERAL(Color){ static_cast<int>(255*bg_brightness), static_cast<int>(255*bg_brightness), static_cast<int>(255*bg_brightness), 255 }
+                CLITERAL(Color){ static_cast<unsigned char>(255*bg_brightness), static_cast<unsigned char>(255*bg_brightness), static_cast<unsigned char>(255*bg_brightness), 255 }
             );
 
             if (music.ctxData == nullptr) {
@@ -428,10 +428,10 @@ int main(int argc, char** argv)
                     SetShaderValue(shader_spec, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
 
                     Texture2D texture_rect = cover_bg;
-                    Vector2 rect_position = {((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), ScreenHeight};
+                    Vector2 rect_position = {((float)ScreenWidth / rect_count)*i+0.5f*(((float)ScreenWidth / rect_count)), (float)ScreenHeight};
                     DrawTexturePro(
                         texture_rect, 
-                        Rectangle{0.0f, 0.0f, texture_rect.width, texture_rect.height},
+                        Rectangle{0.0f, 0.0f, (float)texture_rect.width, (float)texture_rect.height},
                         Rectangle{rect_position.x, rect_position.y, rect_width, rect_height}, 
                         Vector2{0.0f, rect_height}, 
                         0, WHITE
@@ -444,7 +444,7 @@ int main(int argc, char** argv)
                 DrawTexturePro(
                     glow.texture, 
                     Rectangle{0.0f, 0.0f, (float)glow.texture.width, -(float)glow.texture.height},
-                    Rectangle{0, 0, GetScreenWidth(), GetScreenHeight()},
+                    Rectangle{0, 0, (float)GetScreenWidth(), (float)GetScreenHeight()},
                     Vector2{0.0f, 0.0f},
                     0.0f, 
                     WHITE
@@ -455,8 +455,8 @@ int main(int argc, char** argv)
             // Draw Cover
             BeginShaderMode(shader);
                 // apply new rectSize to frag shader
-                Vector2 coverSize = (Vector2){ int(cover.width*((ScreenHeight*0.47f)/cover.height)), int(ScreenHeight*0.47f) };
                 float radius = int(coverSize.y*0.028);
+                Vector2 coverSize { float(int(cover.width*((ScreenHeight*0.47f)/cover.height))), float(int(ScreenHeight*0.47f)) };
 
                 int sizeLoc = GetShaderLocation(shader, "rectSize");
                 int radiusLoc = GetShaderLocation(shader, "radius");
@@ -468,19 +468,19 @@ int main(int argc, char** argv)
                 Rectangle cover_transfrom{sc_center.x, sc_center.y-(sc_center.y*0.16f), coverSize.x, coverSize.y};
 
                 bool hovering_cover = CheckCollisionPointRec(
-                    GetMousePosition(), Rectangle{cover_transfrom.x-(coverSize.x/2.0), cover_transfrom.y-(coverSize.y/2.0), coverSize.x, coverSize.y}
+                    GetMousePosition(), Rectangle{cover_transfrom.x-(coverSize.x/2.0f), cover_transfrom.y-(coverSize.y/2.0f), coverSize.x, coverSize.y}
                 );
                 static float scale = 1.04f;
                 static float current_scale = 1.0f;
                 if (hovering_cover) {
                     if (current_scale < scale)
-                        current_scale += GetFrameTime()*60*((scale-current_scale)*0.25f);
+                        current_scale += GetFrameTime()*60*((scale-current_scale)*0.20f);
                     if (current_scale > scale) current_scale = scale;
                     cover_transfrom.width = current_scale*coverSize.x;
                     cover_transfrom.height = current_scale*coverSize.y;
                 } else {
                     if (current_scale > 1.0f)
-                        current_scale = (current_scale<=1.0f)? 1.0f:(current_scale-=GetFrameTime()*60*((current_scale-1.0f)*0.25f));
+                        current_scale = (current_scale<=1.0f)? 1.0f:(current_scale-=GetFrameTime()*60*((current_scale-1.0f)*0.20f));
                     if (current_scale < 1.0f) current_scale = 1.0f;
                     cover_transfrom.width = current_scale*coverSize.x;
                     cover_transfrom.height = current_scale*coverSize.y;
@@ -500,13 +500,13 @@ int main(int argc, char** argv)
             // Draw slider bar
             float music_time_played = (music.ctxData)?GetMusicTimePlayed(music):0.0f;
             float music_length = (music.ctxData)?GetMusicTimeLength(music):0.0f;
-            Vector2 slider_position = {(ScreenWidth/2.0)-(cover.width*((ScreenHeight*0.44f)/cover.height)/2), ScreenHeight*(0.76)};
-            Vector2 slider_size = {cover.width*((ScreenHeight*0.44f)/cover.height), ScreenHeight*0.0085};
+            Vector2 slider_position = {float((ScreenWidth/2.0)-(cover.width*((ScreenHeight*0.44f)/cover.height)/2)), float(ScreenHeight*(0.76))};
+            Vector2 slider_size = {float(cover.width*((ScreenHeight*0.44f)/cover.height)), float(ScreenHeight*0.0085)};
             Rectangle rect_slider_bar = { slider_position.x, slider_position.y, slider_size.x, slider_size.y };
 
             // Buttom UI display boundaries
             Vector2 rect_slider_box_size { ScreenWidth*0.40f, ScreenHeight*0.20f };
-            Vector2 rect_slider_box_posi { sc_center.x-rect_slider_box_size.x/2.0f, sc_center.y+rect_slider_box_size.y*0.8 };
+            Vector2 rect_slider_box_posi { sc_center.x-rect_slider_box_size.x/2.0f, sc_center.y+rect_slider_box_size.y*0.8f };
             Rectangle rect_slider_box = {rect_slider_box_posi.x, rect_slider_box_posi.y, rect_slider_box_size.x, rect_slider_box_size.y};
 
             bool hover_slider = CheckCollisionPointRec(GetMousePosition(), rect_slider_box);
@@ -539,7 +539,7 @@ int main(int argc, char** argv)
                 rect_slider_bar.width *= slider_scale;
                 rect_slider_bar.height *= slider_scale;
                 rect_slider_bar.x = (ScreenWidth/2.0)-(rect_slider_bar.width/2.0);
-                rect_slider_bar.y = slider_position.y+(slider_size.y-rect_slider_bar.height)/2;
+                rect_slider_bar.y = slider_position.y+(slider_size.y-rect_slider_bar.height)/2.0f;
             }
             if (slider_scale > 0) {
                 GuiSetAlpha(0.0f); // Disable the visibility of GuiSliderBar
@@ -566,17 +566,17 @@ int main(int argc, char** argv)
                     rect_slider_bar.width = int(rect_slider_bar.width);
                     rect_slider_bar.height = int(rect_slider_bar.height);
                 }
-                DrawRectangleRounded(rect_slider_bar, 1.0f, 24, Color{ 255, 255, 255, int(255*0.12*std::pow(slider_scale, 1/2.0)) });
+                DrawRectangleRounded(rect_slider_bar, 1.0f, 24, Color{ 255, 255, 255, (unsigned char)(255*0.12*std::pow(slider_scale, 1/2.0)) });
                 if (x.width < x.height)
-                    DrawCircle(x.x+x.width/2.0, x.y+x.height/2.0, x.width/2.0, Color{ 255, 255, 255, int(0.85*255*std::pow(slider_scale, 1/2.0))});
+                    DrawCircle(x.x+x.width/2.0, x.y+x.height/2.0, x.width/2.0, Color{ 255, 255, 255, (unsigned char)(0.85*255*std::pow(slider_scale, 1/2.0))});
                 else
-                    DrawRectangleRounded(x, 1.0f, 24, Color{ 255, 255, 255, int(0.85*255*std::pow(slider_scale, 1/2.0)) });
+                    DrawRectangleRounded(x, 1.0f, 24, Color{ 255, 255, 255, (unsigned char)(0.85*255*std::pow(slider_scale, 1/2.0)) });
 
                 // Draw slider bar text
                 float font_size = (x.height*2.25);
                 Vector2 text_dimension = MeasureTextEx(font_inter, "00:00", font_size, 1);
-                Vector2 textLeftPosi = Vector2{((x.x-(text_dimension.x+0.05*rect_slider_bar.width))+0.5f), ((x.y-(text_dimension.y-x.height)/2))};
-                Vector2 textRightPosi = Vector2{((x.x+rect_slider_bar.width + 0.05*rect_slider_bar.width)+0.5f), (x.y-(text_dimension.y-x.height)/2)};
+                Vector2 textLeftPosi = Vector2{((x.x-(text_dimension.x+0.05f*rect_slider_bar.width))+0.5f), ((x.y-(text_dimension.y-x.height)/2))};
+                Vector2 textRightPosi = Vector2{((x.x+rect_slider_bar.width + 0.05f*rect_slider_bar.width)+0.5f), (x.y-(text_dimension.y-x.height)/2)};
                 if (is_animation_done) {
                     font_size = int(font_size);
                 }
@@ -587,7 +587,7 @@ int main(int argc, char** argv)
                     textLeftPosi,
                     font_size,
                     1,
-                    Color{ 255, 255, 255, int(255*0.5*std::pow(slider_scale, 1/2.0)) }
+                    Color{ 255, 255, 255, (unsigned char)(255*0.5*std::pow(slider_scale, 1/2.0)) }
                 );
                 // Text Right
                 DrawTextEx(
@@ -596,7 +596,7 @@ int main(int argc, char** argv)
                     textRightPosi,
                     font_size,
                     1,
-                    Color{ 255, 255, 255, int(255*0.5*std::pow(slider_scale, 1/2.0)) }
+                    Color{ 255, 255, 255, (unsigned char)(255*0.5*std::pow(slider_scale, 1/2.0)) }
                 );
                 // Draw meta data
                 if (IsMusicValid(music)) {
