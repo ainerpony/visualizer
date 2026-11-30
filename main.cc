@@ -455,15 +455,12 @@ int main(int argc, char** argv)
             // Draw Cover
             BeginShaderMode(shader);
                 // apply new rectSize to frag shader
-                float radius = int(coverSize.y*0.028);
                 Vector2 coverSize { float(int(cover.width*((ScreenHeight*0.47f)/cover.height))), float(int(ScreenHeight*0.47f)) };
                 Vector2 coverPosi { sc_center.x, sc_center.y-(sc_center.y*0.16f) };
+                float radius = int(coverSize.y*0.0225);
 
                 int sizeLoc = GetShaderLocation(shader, "rectSize");
                 int radiusLoc = GetShaderLocation(shader, "radius");
-
-                SetShaderValue(shader, sizeLoc, &coverSize, SHADER_UNIFORM_VEC2);
-                SetShaderValue(shader, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
 
                 Rectangle src_clip{0.0f, 0.0f, (float)cover.width, (float)cover.height};
                 Rectangle cover_transfrom{coverPosi.x, coverPosi.y, coverSize.x, coverSize.y};
@@ -491,6 +488,11 @@ int main(int argc, char** argv)
                     cover_transfrom.width  = int(cover_transfrom.width);
                     cover_transfrom.height = int(cover_transfrom.height);
                 }
+
+                radius = (cover_transfrom.height*0.0225);
+                SetShaderValue(shader, sizeLoc, &coverSize, SHADER_UNIFORM_VEC2);
+                SetShaderValue(shader, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
+
                 DrawTexturePro(
                     cover, src_clip, cover_transfrom, Vector2{cover_transfrom.width/2.0f, cover_transfrom.height/2.0f}, 0.0f, WHITE
                 );
