@@ -457,6 +457,7 @@ int main(int argc, char** argv)
                 // apply new rectSize to frag shader
                 float radius = int(coverSize.y*0.028);
                 Vector2 coverSize { float(int(cover.width*((ScreenHeight*0.47f)/cover.height))), float(int(ScreenHeight*0.47f)) };
+                Vector2 coverPosi { sc_center.x, sc_center.y-(sc_center.y*0.16f) };
 
                 int sizeLoc = GetShaderLocation(shader, "rectSize");
                 int radiusLoc = GetShaderLocation(shader, "radius");
@@ -465,7 +466,7 @@ int main(int argc, char** argv)
                 SetShaderValue(shader, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
 
                 Rectangle src_clip{0.0f, 0.0f, (float)cover.width, (float)cover.height};
-                Rectangle cover_transfrom{sc_center.x, sc_center.y-(sc_center.y*0.16f), coverSize.x, coverSize.y};
+                Rectangle cover_transfrom{coverPosi.x, coverPosi.y, coverSize.x, coverSize.y};
 
                 bool hovering_cover = CheckCollisionPointRec(
                     GetMousePosition(), Rectangle{cover_transfrom.x-(coverSize.x/2.0f), cover_transfrom.y-(coverSize.y/2.0f), coverSize.x, coverSize.y}
