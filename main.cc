@@ -634,15 +634,15 @@ int main(int argc, char** argv)
                     Vector2 text_size_title  = MeasureTextEx(font_inter, songTitle.c_str(), font_size, slider_scale*1.5f);
                     Vector2 text_size_artist = MeasureTextEx(font_inter, songArtist.c_str(), font_size, slider_scale*1.5f);
 
-                    Vector2 title_pos{(ScreenWidth/2.0 - text_size_title.x/2.0), (slider_position.y-slider_size.y-text_size_title.y*2.5)};
+                    Vector2 title_pos{float(ScreenWidth/2.0 - text_size_title.x/2.0), float(slider_position.y-slider_size.y-text_size_title.y*2.5)};
                     if (slider_scale >= 1) {title_pos.x = int(title_pos.x); title_pos.y = int(title_pos.y);}
                     DrawTextEx(
                         font_inter, songTitle.c_str(),
                         title_pos,
                         font_size, slider_scale*1,
-                        Color{ 255, 255, 255, slider_scale*0.92*255 }
+                        Color{ 255, 255, 255, (unsigned char)(slider_scale*0.92f*255) }
                     );
-                    Vector2 artist_pos{(ScreenWidth/2.0 - text_size_artist.x/2.0), (slider_position.y-slider_size.y-text_size_artist.y*1.25)};
+                    Vector2 artist_pos{float(ScreenWidth/2.0 - text_size_artist.x/2.0), float(slider_position.y-slider_size.y-text_size_artist.y*1.25)};
                     if (slider_scale >= 1) {artist_pos.x = int(artist_pos.x); artist_pos.y = int(artist_pos.y);}
                     DrawTextEx(
                         font_inter, songArtist.c_str(),
