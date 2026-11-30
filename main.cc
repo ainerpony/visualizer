@@ -38,6 +38,9 @@ void update_fft_buffer(std::vector<std::complex<float>> & fft_output);
 void event_drag_window();
 void load_and_update_cover(const char *filePath, Shader &shader, Image &img_cover, Texture &cover, Texture &cover_bg, int ScreenHeight);
 void update_cover_frame(Texture &cover_frame, const Texture &cover);
+
+float interp_to(float current, const float &target, const float &speed);
+
 bool reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const char *filePath);
 
 void load_cover_from_file(Texture &cover, Texture &cover_bg, const char *filePath);
@@ -405,14 +408,22 @@ int main(int argc, char** argv)
                     GRAY
                 );
             } else {
+                static std::vector<float> last_spectrum_height(rect_count, 0.0f);
+                if (last_spectrum_height.size() != rect_count) {
+                    last_spectrum_height.resize(rect_count);
+                    last_spectrum_height.clear();
+                }
+
                 // Draw spectrum
                 BeginTextureMode(glow);
                 ClearBackground(BLANK);
                 for (int i = 0; i < rect_count; ++i) {
                     float freq = 50*pow(2, 0.902*map_range(i, 0, rect_count, 0, 9));
                     float freq_range = std::min(freq*0.25, 800.0);
-                    float amp = get_freq_amp(freq-freq_range, freq+freq_range, music.stream, fft_output);
+                    float amp = get_freq_amp(freq-freq_range, freq+freq_range, music.stream, fft_output)/std::max(2.0f*0.6f, 2.0f*(i+1)/(float)rect_count);
                     float rect_height = (0.6*GetScreenHeight())*amp;
+                    rect_height = interp_to(last_spectrum_height.at(i), rect_height, 32.0f*map_range((i/float(rect_count)), 0.0f, 1.0f, 1.0f, 5.0f/3.2f));
+                    last_spectrum_height.at(i) = rect_height;
                     float rect_width = int(((float)ScreenWidth / rect_count)*0.2f);
 
                     // Shader mode
@@ -894,4 +905,16 @@ bool reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const cha
     }
 
     return false;
+}
+
+// Ease out
+float interp_to(float current, const float &target, const float &speed)
+{
+    float delta = target - current;
+    current += speed*GetFrameTime()*delta;
+
+    if ((delta > 0 && current > target) || (delta < 0 && current < target))
+        return target;
+
+    return current;
 }
