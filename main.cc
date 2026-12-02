@@ -431,7 +431,7 @@ int main(int argc, char** argv)
                     // Shader mode
                     BeginShaderMode(shader_spec);
 
-                    Vector2 rectSize = (Vector2){ rect_width, rect_height };
+                    Vector2 rectSize { rect_width, rect_height };
                     float radius = 0.5*rect_width;
 
                     int sizeLoc = GetShaderLocation(shader_spec, "rectSize");
