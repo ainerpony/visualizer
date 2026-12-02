@@ -16,13 +16,15 @@
     #include "rounded_corner.h"
 #endif
 #include "load_cover.h"
+
 #include "raylib.h"
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
 #include "style_dark.h"
+
 #include "tinyfiledialogs.h"
 
-#define FFT_SIZE 4096
+#define FFT_SIZE (1<<12)
 #define HOP_SIZE 512
 
 std::vector<std::complex<float>> fft_buffer;
