@@ -42,8 +42,16 @@ void load_and_update_cover(const char *filePath, Shader &shader, Image &img_cove
 void update_cover_frame(Texture &cover_frame, const Texture &cover);
 
 float interp_to(float current, const float &target, const float &speed);
+float interp_to_2(float current, const bool &is_target1, float target1, float target2, const float &speed);
+float inter_to_ease_in(float current, const float &start, float target, const float &speed);
 
 bool reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const char *filePath);
+// Pause or resume based on the current music stream state
+void pause_or_resume_music(Music &music, bool &is_paused);
+
+void draw_triangle_rounded(Shader rounded_triangle, Vector2 triangle_posi, Vector2 triangle_size, float radius, Color color, bool flip=false);
+
+int gui_draw_rounded_slider_bar(Rectangle bounds, const char *textLeft, const char *textRight, float *value, float minValue, float maxValue, Color color, bool is_handdle_logic=false);
 
 void load_cover_from_file(Texture &cover, Texture &cover_bg, const char *filePath);
 
@@ -88,6 +96,9 @@ int main(int argc, char** argv)
     std::vector<std::string> play_list;
     int song_index = 0;
 
+    bool is_prev_song_button_press = false;
+    bool is_next_song_button_press = false;
+
     Image img_cover = GenImageColor(1, 1, BLANK);; // cover load from audio metadata
     Texture cover = LoadTextureFromImage(img_cover);
     SetTextureFilter(cover, TEXTURE_FILTER_BILINEAR);
@@ -106,6 +117,8 @@ int main(int argc, char** argv)
     Shader shader = LoadShader(0, "rounded_rect.fs");
     Shader shader_spec = LoadShader(0, "spectrum_color.fs");
     Shader shader_glow = LoadShader(0, "glow.fs");
+    Shader shader_rounded_triangle = LoadShader(0, "rounded_triangle.fs");
+    Shader shader_rounded_rectangle = LoadShader(0, "rounded_rectangle.fs");
 
     GuiLoadStyleDark();
     Font font_inter = LoadFontEx("Inter-28pt-Medium.ttf", 64, nullptr, 0);
@@ -274,6 +287,19 @@ int main(int argc, char** argv)
                 reload_music(music, cover ,cover_bg, play_list.at(song_index).c_str());
                 std::cout << "[INFO]: New song index: " << song_index << " isUsed: " << shuffed.at(song_index) << std::endl;
             }
+            // Event: play previous/next song through GUI
+            if (is_prev_song_button_press) {
+                song_index = (is_shuffle)?(get_random_index()):(song_index - 1);
+                if (song_index <= -1) song_index += play_list.size();
+                song_index %= play_list.size();
+                reload_music(music, cover ,cover_bg, play_list.at(song_index).c_str());
+                std::cout << "[INFO]: New song index: " << song_index << " isUsed: " << shuffed.at(song_index) << std::endl;
+            }
+            if (is_next_song_button_press) {
+                song_index = ((is_shuffle)?(get_random_index()):(song_index + 1)) % play_list.size();
+                reload_music(music, cover ,cover_bg, play_list.at(song_index).c_str());
+                std::cout << "[INFO]: New song index: " << song_index << " isUsed: " << shuffed.at(song_index) << std::endl;
+            }
         }
 
         // Event: file dialog
@@ -372,7 +398,7 @@ int main(int argc, char** argv)
         }
 
         event_drag_window();
-        std::printf("FPS: %-6d Song: %d/%-4d  isPaused:%-4d isShuffle: %d  Time: %.2fs\r", GetFPS(), song_index+1, play_list.size(), is_paused, is_shuffle, GetTime());
+        std::printf("FPS: %-6d Song: %d/%-4zu  isPaused: %s  isShuffle: %s  Time: %.2fs\r", GetFPS(), (play_list.size())?song_index+1:0, play_list.size(), (is_paused)?"yes":"no ", (is_shuffle)?"yes":"no ", GetTime());
 
         BeginDrawing();
             ScreenWidth = GetScreenWidth();
@@ -653,7 +679,263 @@ int main(int argc, char** argv)
                         Color{ 255, 255, 255, (unsigned char)(slider_scale*0.5*255) }
                     );
                 }
+
+                // Draw control buttons
+                float control_scale = std::sqrt(-2*std::pow(slider_scale, 3)+3*std::pow(slider_scale, 2));
+                float control_opacity = (hover_slider)?control_scale:std::pow(control_scale, 4);
+                if (control_scale <= 0.0f) control_scale = 0.0f;
+                Vector2 triangle_size { static_cast<float>(ScreenHeight*0.020f*control_scale), static_cast<float>(ScreenHeight*0.020f*control_scale) };
+                Vector2 triangle_posi { sc_center.x-triangle_size.x/2.0f, (slider_position.y+slider_size.y*6.0f) - triangle_size.y/2.0f }; // top left corner posi of play triangle
+                float triangle_radius = triangle_size.y*0.1f;
+                Color triangle_color = Color{ 255, 255, 255, static_cast<unsigned char>(255*0.90*control_opacity) };
+
+                // Draw resume/pause button
+                Vector2 playback_size { triangle_size.x+(triangle_radius+2), (triangle_size.y+triangle_radius*3+2) };
+                Vector2 playback_posi { triangle_posi.x-(triangle_radius/2.0f+2), triangle_posi.y-(triangle_radius/2.0f+2) };
+                Rectangle actual_playback_button { playback_posi.x, playback_posi.y, playback_size.x, playback_size.y };
+
+                // Playback button hover animation
+                static float playback_scale = 1.0f;
+                float playback_scale_target = 1.4f;
+                bool hover_playback = CheckCollisionPointRec(GetMousePosition(), actual_playback_button);
+
+                if ((IsMouseButtonDown(MOUSE_BUTTON_LEFT) && hover_playback) || IsKeyDown(KEY_SPACE)) {
+                    playback_scale = interp_to(playback_scale, (IsKeyDown(KEY_SPACE))?0.6f:0.8f, (IsKeyDown(KEY_SPACE))?18.0f:12.0f); // Click animation
+                } else {
+                    playback_scale = interp_to_2(playback_scale, hover_playback, playback_scale_target, 1.0f, 12.0f);
+                }
+
+                actual_playback_button.width  *= playback_scale;
+                actual_playback_button.height *= playback_scale;
+                actual_playback_button.x -= (actual_playback_button.width-playback_size.x)/2.0f;
+                actual_playback_button.y -= (actual_playback_button.height-playback_size.y)/2.0f;
+
+                // Draw actual playback button ▶/❚❚
+                GuiSetAlpha(0);
+                if (GuiButton(actual_playback_button,""))
+                    pause_or_resume_music(music, is_paused);
+                GuiSetAlpha(1);
+                // Draw play button skin ▶
+                if (!IsMusicStreamPlaying(music)) {
+                    Vector2 play_button_posi = triangle_posi;
+                    Vector2 play_button_size = triangle_size;
+                    float play_button_radius = triangle_radius;
+
+                    // Handle hover animation
+                    play_button_size.x *= playback_scale;
+                    play_button_size.y *= playback_scale;
+                    play_button_posi.x -= (play_button_size.x-triangle_size.x)/4.0f;
+                    play_button_posi.y -= (play_button_size.y-triangle_size.y)/2.0f;
+
+                    play_button_radius = play_button_size.y*0.1f;
+
+                    draw_triangle_rounded(
+                        shader_rounded_triangle,
+                        play_button_posi,
+                        play_button_size,
+                        play_button_radius,
+                        triangle_color
+                    );
+                }
+                // Draw pause button ❚❚
+                else {
+                    Vector2 pause_size = { triangle_size.x*0.40f, (triangle_radius*2.0f) + triangle_size.y };
+                    Vector2 pause_posi = {triangle_posi.x-triangle_radius, triangle_posi.y-1-pause_size.y*0.05f};
+                    Vector4 tint_color = ColorNormalize(triangle_color);
+                    Rectangle pause1 = { pause_posi.x, pause_posi.y, pause_size.x, pause_size.y };
+                    Rectangle pause2 = { (pause1.x+pause1.width)+pause1.width*0.5f, pause1.y, pause1.width, pause1.height };
+                    Color pause_color = triangle_color;
+
+                    // Handle animation
+                    pause1.width *= playback_scale;
+                    pause1.height *= playback_scale;
+                    pause1.x -= (pause1.width-pause_size.x);
+                    pause1.y -= (pause1.height-pause_size.y)/2.0f;
+
+                    pause2.width *= playback_scale;
+                    pause2.height *= playback_scale;
+                    pause2.x += (pause2.width-pause_size.x)/4.0f;
+                    pause2.y -= (pause2.height-pause_size.y)/2.0f;
+
+                    pause_size = Vector2{ pause1.width, pause1.height };
+
+                    // Draw pause button by shader mode
+                    BeginShaderMode(shader_rounded_rectangle);
+                        static Image img_white = GenImageColor(1, 1, WHITE);
+                        static Texture2D texture_white = LoadTextureFromImage(img_white);
+
+                        int size_loc = GetShaderLocation(shader_rounded_rectangle, "rectSize");
+                        int radius_loc = GetShaderLocation(shader_rounded_rectangle, "radius");
+                        int tint_loc = GetShaderLocation(shader_rounded_rectangle, "tintColor");
+
+                        float rectangle_radius = pause_size.x*0.35;
+                        SetShaderValue(shader_rounded_rectangle, size_loc, &pause_size, SHADER_UNIFORM_VEC2);
+                        SetShaderValue(shader_rounded_rectangle, radius_loc, &rectangle_radius, SHADER_UNIFORM_FLOAT);
+                        SetShaderValue(shader_rounded_rectangle, tint_loc, &tint_color, SHADER_UNIFORM_VEC4);
+
+                        DrawTexturePro(texture_white, Rectangle{0, 0, 1, 1}, pause1, Vector2{0, 0}, 0.0f, pause_color);
+                        DrawTexturePro(texture_white, Rectangle{0, 0, 1, 1}, pause2, Vector2{0, 0}, 0.0f, pause_color);
+                    EndShaderMode();
+                }
+
+                // Draw previous song button ⏮
+                Vector2 triangle_prev_size = { 0.7f*triangle_size.x, 0.7f*triangle_size.y };
+                Vector2 triangle_prev_posi = { triangle_posi.x-triangle_size.x*3, triangle_posi.y - (triangle_radius/2.0f-1) + triangle_prev_size.y/4.0f };
+                Vector2 triangle_prev_posi2 = { triangle_prev_posi.x+triangle_prev_size.x+triangle_radius, triangle_prev_posi.y };
+
+                // Draw real prev button
+                Vector2 prev_button_size { triangle_prev_size.x+triangle_size.x, triangle_prev_size.y+triangle_radius*3 };
+                Vector2 prev_button_posi { triangle_prev_posi.x-triangle_size.x/2.0f-triangle_radius*2.0f, triangle_prev_posi.y-triangle_radius };
+                Rectangle prev_button_bounds { prev_button_posi.x, prev_button_posi.y, prev_button_size.x, prev_button_size.y };
+
+                static float prev_button_scale = 1.0f;
+                float prev_button_scale_target = 1.4f;
+                bool is_hover_prev_button = CheckCollisionPointRec(GetMousePosition(), prev_button_bounds);
+
+                // Handle hover and click animation
+                if ((IsMouseButtonDown(MOUSE_BUTTON_LEFT) && is_hover_prev_button) || ((IsKeyDown(KEY_LEFT_CONTROL)||IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_LEFT))) {
+                    prev_button_scale = interp_to(prev_button_scale, 0.8f, 12.0f);
+                } else {
+                    if (is_hover_prev_button)
+                        prev_button_scale += 12.0f*(1.0/90)*(prev_button_scale_target-prev_button_scale);
+                    else
+                        prev_button_scale += 12.0f*(1.0/90)*(1-prev_button_scale);
+                    prev_button_scale = std::clamp(prev_button_scale, 1.0f, prev_button_scale_target);
+                }
+
+                prev_button_bounds.width  *= prev_button_scale;
+                prev_button_bounds.height *= prev_button_scale;
+                prev_button_bounds.x -= (prev_button_bounds.width-prev_button_size.x)/2.0f;
+                prev_button_bounds.y -= (prev_button_bounds.height-prev_button_size.y)/2.0f;
+
+                GuiSetAlpha(0);
+                    is_prev_song_button_press = GuiButton(prev_button_bounds, "");
+                GuiSetAlpha(1);
+
+                // Draw previous song button skin ⏮
+                Vector2 left_prev_size1 = triangle_prev_size;
+                Vector2 left_prev_posi1 = triangle_prev_posi;
+                left_prev_size1.x *= prev_button_scale;
+                left_prev_size1.y *= prev_button_scale;
+                left_prev_posi1.x -= (left_prev_size1.x-triangle_prev_size.x)/2.0f;
+                left_prev_posi1.y -= (left_prev_size1.y-triangle_prev_size.y)/2.0f;
+
+                Vector2 left_prev_size2 = triangle_prev_size;
+                Vector2 left_prev_posi2 = triangle_prev_posi2;
+                left_prev_size2.x *= prev_button_scale;
+                left_prev_size2.y *= prev_button_scale;
+                left_prev_posi2.x += (left_prev_size2.x-triangle_prev_size.x)/2.0f;
+                left_prev_posi2.y -= (left_prev_size2.y-triangle_prev_size.y)/2.0f;
+
+                draw_triangle_rounded(
+                    shader_rounded_triangle,
+                    left_prev_posi1,
+                    left_prev_size1,
+                    triangle_radius,
+                    triangle_color,
+                    true
+                );
+                draw_triangle_rounded(
+                    shader_rounded_triangle,
+                    left_prev_posi2,
+                    left_prev_size2,
+                    triangle_radius,
+                    triangle_color,
+                    true
+                );
+
+                // Draw next song button ⏭
+                triangle_prev_posi = { triangle_posi.x+triangle_size.x*3, triangle_posi.y - (triangle_radius/2.0f-1) + triangle_prev_size.y/4.0f };
+                triangle_prev_posi2 = { triangle_prev_posi.x+triangle_prev_size.x+triangle_radius, triangle_prev_posi.y };
+                Rectangle next_button_bounds = prev_button_bounds; next_button_bounds.x = triangle_prev_posi.x-triangle_radius;
+                Vector2 next_button_size { next_button_bounds.width, next_button_bounds.height };
+
+                static float next_button_scale = 1.0f;
+                float next_button_scale_target = 1.4f;
+                bool is_hover_next_button = CheckCollisionPointRec(GetMousePosition(), next_button_bounds);
+
+                // Handle hover and click animation
+                if ((IsMouseButtonDown(MOUSE_BUTTON_LEFT) && is_hover_next_button) || ((IsKeyDown(KEY_LEFT_CONTROL)||IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_RIGHT))) {
+                    next_button_scale = interp_to(next_button_scale, 0.8f, 12.0f);
+                } else {
+                    if (is_hover_next_button)
+                        next_button_scale += 12.0f*(1.0/90)*(next_button_scale_target-next_button_scale);
+                    else
+                        next_button_scale += 12.0f*(1.0/90)*(1-next_button_scale);
+                    next_button_scale = std::clamp(next_button_scale, 1.0f, next_button_scale_target);
+                }
+
+                next_button_bounds.width  *= next_button_scale;
+                next_button_bounds.height *= next_button_scale;
+                next_button_bounds.x -= (next_button_bounds.width-next_button_size.x)/2.0f;
+                next_button_bounds.y -= (next_button_bounds.height-next_button_size.y)/2.0f;
+
+                Vector2 right_next_size1 = triangle_prev_size;
+                Vector2 right_next_posi1 = triangle_prev_posi;
+                right_next_size1.x *= next_button_scale;
+                right_next_size1.y *= next_button_scale;
+                right_next_posi1.x -= (right_next_size1.x-triangle_prev_size.x)/2.0f;
+                right_next_posi1.y -= (right_next_size1.y-triangle_prev_size.y)/2.0f;
+
+                Vector2 right_next_size2 = triangle_prev_size;
+                Vector2 right_next_posi2 = triangle_prev_posi2;
+                right_next_size2.x *= next_button_scale;
+                right_next_size2.y *= next_button_scale;
+                right_next_posi2.x += (right_next_size2.x-triangle_prev_size.x)/2.0f;
+                right_next_posi2.y  = right_next_posi1.y;
+
+                // Draw ⏭
+                GuiSetAlpha(0);
+                    is_next_song_button_press = GuiButton(next_button_bounds, "");
+                GuiSetAlpha(1);
+                draw_triangle_rounded(
+                    shader_rounded_triangle,
+                    right_next_posi1,
+                    right_next_size1,
+                    triangle_radius,
+                    triangle_color
+                );
+                draw_triangle_rounded(
+                    shader_rounded_triangle,
+                    right_next_posi2,
+                    right_next_size2,
+                    triangle_radius,
+                    triangle_color
+                );
+
             }
+
+            // Draw volume control (posision and size are reletived to progress slider bar)
+            static float music_volume = 1.0f;
+            static float slider_volume = 1.0f;
+            Vector2 volume_slider_bounds_size { cover.width*((ScreenHeight*0.44f)/cover.height)*0.2f, ScreenHeight*0.0085f };
+            Vector2 volume_slider_bounds_posi {slider_position.x + volume_slider_bounds_size.x*0.2f, slider_position.y + volume_slider_bounds_size.y*5.5f};
+            volume_slider_bounds_size.x *= slider_scale;
+            volume_slider_bounds_posi.x += (cover.width*((ScreenHeight*0.44f)/cover.height)*0.2f*2 - slider_scale*cover.width*((ScreenHeight*0.44f)/cover.height)*0.2f*2);
+            Rectangle volume_slider_bounds { volume_slider_bounds_posi.x, volume_slider_bounds_posi.y, volume_slider_bounds_size.x, volume_slider_bounds_size.y};
+            Rectangle volume_slider_hover_bounds {volume_slider_bounds_posi.x-(volume_slider_bounds_size.x*1.5f-volume_slider_bounds_size.x)/2.0f, volume_slider_bounds_posi.y-volume_slider_bounds_size.y*2.0f + volume_slider_bounds_size.y/2.0f, volume_slider_bounds_size.x*1.5f, volume_slider_bounds_size.y*4.0f};
+            bool is_hover_volume_slider = CheckCollisionPointRec(GetMousePosition(), volume_slider_hover_bounds);
+
+            static float volume_slider_scale = 1.0f;
+            float volume_slider_scale_target = 1.4f;
+            if (is_hover_volume_slider) {
+                volume_slider_scale = interp_to(volume_slider_scale, 1.0f, 14);
+            } else {
+                volume_slider_scale = inter_to_ease_in(volume_slider_scale, 1.0f, 0.0f, 1);
+            }
+            volume_slider_scale = std::clamp(volume_slider_scale, 0.0f, 1.0f);
+            volume_slider_bounds.width *= volume_slider_scale;
+            volume_slider_hover_bounds.width *= volume_slider_scale;
+
+            if (slider_scale > 0) {
+                DrawRectangleRoundedLines(volume_slider_hover_bounds, 1.0f, 32, Color{255, 255, 255, static_cast<unsigned char>(0.1*255*std::pow(volume_slider_scale, 1/2.0))});
+                GuiSetAlpha(0.0f);
+                GuiSliderBar(volume_slider_bounds, "", "", &music_volume, 0.0f, 1.0f);
+                GuiSetAlpha(1.0f);
+                slider_volume = std::clamp(interp_to(slider_volume, music_volume, 14.0f), 0.0f, 1.0f);
+                gui_draw_rounded_slider_bar(volume_slider_bounds, "", "", &slider_volume, 0.0f, 1.0f, Color{255, 255, 255, static_cast<unsigned char>(0.85*255*std::pow(volume_slider_scale, 1/2.0))}, false);
+            }
+            if (IsMusicValid(music)) SetMusicVolume(music, music_volume);
 
             if (music.ctxData != nullptr && abs(music_time_played-GetMusicTimePlayed(music))>0.5f) SeekMusicStream(music, music_time_played);
 
@@ -917,6 +1199,63 @@ bool reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const cha
     return false;
 }
 
+// Draw rounded corner triangle.
+void draw_triangle_rounded(Shader rounded_triangle, Vector2 triangle_posi, Vector2 triangle_size, float radius, Color color, bool flip)
+{
+    int ScreenWidth  = GetScreenWidth();
+    int ScreenHeight = GetScreenHeight();
+
+    BeginShaderMode(rounded_triangle);
+        Vector2 bound_size = triangle_size;
+        Vector2 bound_posi = triangle_posi;
+
+        // Debug
+        if (0) {
+            bound_posi.x = GetMousePosition().x;
+            bound_posi.y = GetMousePosition().y;
+            static float scale = 1.0f;
+            scale += 0.5*GetMouseWheelMove();
+            bound_size.x *= scale;
+            bound_size.y *= scale;
+        }
+
+        Vector2 u_resolution = { float(ScreenWidth), float(ScreenHeight) };
+        Vector2 u_p0 = { bound_posi.x, bound_posi.y };  // top left
+        Vector2 u_p1 = { u_p0.x, u_p0.y+bound_size.y }; // bottom of top left
+        Vector2 u_p2 = { u_p0.x+(u_p1.y-u_p0.y)*std::sqrt(3.0f)/2.0f, u_p0.y+(u_p1.y-u_p0.y)/2.0f }; // middle right
+        if (flip) {
+            // u_p0.x += bound_size.x;
+            // u_p1 = Vector2{ u_p0.x, u_p0.y+bound_size.y };
+            u_p2 = { u_p0.x-(u_p1.y-u_p0.y)*std::sqrt(3.0f)/2.0f, u_p0.y+(u_p1.y-u_p0.y)/2.0f };
+            bound_posi.x -= bound_size.x;
+        }
+        // float u_radius = bound_size.y*0.1;
+        float u_radius = radius;
+
+        SetShaderValue(rounded_triangle, GetShaderLocation(rounded_triangle, "u_resolution"), &u_resolution, SHADER_UNIFORM_VEC2);
+        SetShaderValue(rounded_triangle, GetShaderLocation(rounded_triangle, "u_p0"), &u_p0, SHADER_UNIFORM_VEC2);
+        SetShaderValue(rounded_triangle, GetShaderLocation(rounded_triangle, "u_p1"), &u_p1, SHADER_UNIFORM_VEC2);
+        SetShaderValue(rounded_triangle, GetShaderLocation(rounded_triangle, "u_p2"), &u_p2, SHADER_UNIFORM_VEC2);
+        SetShaderValue(rounded_triangle, GetShaderLocation(rounded_triangle, "u_radius"), &u_radius, SHADER_UNIFORM_FLOAT);
+
+        // DrawRectangle(0, 0, ScreenWidth, ScreenHeight, WHITE);
+        Vector2 canvas_size = { bound_size.x+u_radius*4, bound_size.y+u_radius*4 };
+        Vector2 canvas_posi = { bound_posi.x+bound_size.x/2-canvas_size.x/2, bound_posi.y-canvas_size.y/8 };
+        DrawRectangle(canvas_posi.x, canvas_posi.y, canvas_size.x, canvas_size.y, color);
+    EndShaderMode();
+}
+
+void pause_or_resume_music(Music &music, bool &is_paused)
+{
+    if (IsMusicStreamPlaying(music)) {
+        PauseMusicStream(music);
+        is_paused = true;
+    } else {
+        ResumeMusicStream(music);
+        is_paused = false;
+    }
+}
+
 // Ease out
 float interp_to(float current, const float &target, const float &speed)
 {
@@ -927,4 +1266,51 @@ float interp_to(float current, const float &target, const float &speed)
         return target;
 
     return current;
+}
+
+// Interpolate to target1 or target1, switching based on specified conditions.
+// If condition is true: interp to target1
+// Return value will not exceed the target value.
+float interp_to_2(float current, const bool &is_target1, float target1, float target2, const float &speed)
+{
+    if (is_target1) {
+        current = interp_to(current, target1, speed);
+    } else {
+        current = interp_to(current, target2, speed);
+    }
+
+    return current;
+}
+
+// NOTE: this function need a rework
+float inter_to_ease_in(float current, const float &start, float target, const float &speed)
+{
+    current -= (60*GetFrameTime())*((1.0/2*std::pow(current-1, 2)+0.025));
+
+    return current;
+}
+
+// Draw a custom visual for slider bar but the logic handdled by raygui
+int gui_draw_rounded_slider_bar(Rectangle bounds, const char *textLeft, const char *textRight, float *value, float minValue, float maxValue, Color color, bool is_handdle_logic)
+{
+    int val = 0;
+
+    if (is_handdle_logic) {
+        GuiSetAlpha(0);
+        val = GuiSliderBar(bounds, textLeft, textRight, value, minValue, maxValue);
+        GuiSetAlpha(1);
+    }
+
+    Rectangle x = bounds;
+    x.width *= *value / maxValue;
+
+    Color slider_bg_color = color;
+    slider_bg_color.a *= 0.1f;
+    DrawRectangleRounded(bounds, 1.0f, 24, slider_bg_color);
+    if (x.width < x.height)
+        DrawCircle(x.x+x.width/2.0, x.y+x.height/2.0, x.width/2.0, color);
+    else
+        DrawRectangleRounded(x, 1.0f, 24, color);
+
+    return val;
 }

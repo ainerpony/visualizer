@@ -1,0 +1,27 @@
+#version 330
+
+in vec2 fragTexCoord;
+in vec4 fragColor;
+
+out vec4 finalColor;
+
+uniform sampler2D texture0;
+uniform vec2 rectSize;   // Image width and height
+uniform float radius;    // Corner radius
+uniform vec4 tintColor;
+
+float sdRoundedBox(vec2 p, vec2 b, float r)
+{
+    vec2 q = abs(p) - b + r;
+    return length(max(q, 0.0f)) + min(max(q.x, q.y), 0.0f) - r;
+}
+
+void main()
+{
+    vec2 p = (fragTexCoord - 0.5f) * rectSize;
+    float dist = sdRoundedBox(p, rectSize * 0.5f, radius);
+
+    float alpha = 1.0 - smoothstep(-0.8, 0.8, dist);
+
+    finalColor = vec4(1, 1, 1, alpha) * tintColor;
+}
