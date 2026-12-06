@@ -650,7 +650,7 @@ int main(int argc, char** argv)
                         font_inter, songArtist.c_str(),
                         artist_pos,
                         font_size, slider_scale*1,
-                        Color{ 255, 255, 255, slider_scale*0.5*255 }
+                        Color{ 255, 255, 255, (unsigned char)(slider_scale*0.5*255) }
                     );
                 }
             }
