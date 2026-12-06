@@ -13,7 +13,7 @@ out vec4 finalColor;
 
 float sdRoundedBox(vec2 p, vec2 b, float r)
 {
-    if (p.y > 0) return 0;
+    if (p.y > 0.0) return 0.0;
     vec2 q = abs(p) - b + r;
     return length(max(q, 0.0f)) + min(max(q.x, q.y), 0.0f) - r;
 }
