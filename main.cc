@@ -80,7 +80,7 @@ int main(int argc, char** argv)
         GetMonitorHeight(current_monitor)/2.0-(ScreenHeight/2.0*1.03)
     );
     #if defined(_WIN32)
-        set_bar_color(0x002D2D2D, 0x00FFFFFF); // enable_rounded_corner(); 
+        SetTitleBarDarkMode(GetWindowHandle(), true);
     #endif
     InitAudioDevice();
 

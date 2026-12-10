@@ -25,7 +25,18 @@
 
 #include "raylib.h"
 
+void SetTitleBarDarkMode(void *windowHandle, bool enabled) {
+#if defined(_WIN32)
+    HWND hwnd = (HWND)windowHandle;
+    if (hwnd == NULL) return;
 
+    BOOL useDark = enabled ? TRUE : FALSE;
+    if (FAILED(DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &useDark, sizeof(useDark)))) {
+        const DWORD DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19;
+        DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, &useDark, sizeof(useDark));
+    }
+#endif
+}
 
 void set_bar_color(COLORREF titlebarColor, COLORREF textColor)
 {
