@@ -13,7 +13,7 @@
 
 #include "ring_buffer.h"
 #if defined(_WIN32)
-    #include "rounded_corner.h"
+    #include "win_titlebar.h"
 #endif
 #include "load_cover.h"
 
