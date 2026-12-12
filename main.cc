@@ -793,7 +793,7 @@ int main(int argc, char** argv)
                 bool is_hover_prev_button = CheckCollisionPointRec(GetMousePosition(), prev_button_bounds);
 
                 // Handle hover and click animation
-                if ((IsMouseButtonDown(MOUSE_BUTTON_LEFT) && is_hover_prev_button) || ((IsKeyDown(KEY_LEFT_CONTROL)||IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_LEFT))) {
+                if ((IsMouseButtonDown(MOUSE_BUTTON_LEFT) && is_hover_prev_button) || (IsKeyDown(KEY_LEFT) && (IsKeyDown(KEY_LEFT_CONTROL)||IsKeyDown(KEY_RIGHT_CONTROL)))) {
                     prev_button_scale = interp_to(prev_button_scale, 0.8f, 12.0f);
                 } else {
                     if (is_hover_prev_button)
@@ -855,7 +855,7 @@ int main(int argc, char** argv)
                 bool is_hover_next_button = CheckCollisionPointRec(GetMousePosition(), next_button_bounds);
 
                 // Handle hover and click animation
-                if ((IsMouseButtonDown(MOUSE_BUTTON_LEFT) && is_hover_next_button) || ((IsKeyDown(KEY_LEFT_CONTROL)||IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_RIGHT))) {
+                if ((IsMouseButtonDown(MOUSE_BUTTON_LEFT) && is_hover_next_button) || (IsKeyDown(KEY_RIGHT) && (IsKeyDown(KEY_LEFT_CONTROL)||IsKeyDown(KEY_RIGHT_CONTROL)))) {
                     next_button_scale = interp_to(next_button_scale, 0.8f, 12.0f);
                 } else {
                     if (is_hover_next_button)
