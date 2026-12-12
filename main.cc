@@ -219,12 +219,12 @@ int main(int argc, char** argv)
             }
 
             // Event: Skip Forward/Back
-            if (IsKeyPressed(KEY_LEFT)) {
+            if (IsKeyPressed(KEY_LEFT) && !(IsKeyDown(KEY_LEFT_CONTROL)||IsKeyDown(KEY_RIGHT_CONTROL))) {
                 float to_time = GetMusicTimePlayed(music)-5.0f;
                 if (to_time < 0.0f) to_time = 0.0f;
                 SeekMusicStream(music, to_time);
             }
-            if (IsKeyPressed(KEY_RIGHT)) {
+            if (IsKeyPressed(KEY_RIGHT) && !(IsKeyDown(KEY_LEFT_CONTROL)||IsKeyDown(KEY_RIGHT_CONTROL))) {
                 float to_time = GetMusicTimePlayed(music)+5.0f;
                 if (to_time > GetMusicTimeLength(music)) to_time = GetMusicTimeLength(music);
                 SeekMusicStream(music, to_time);
