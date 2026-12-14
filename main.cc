@@ -498,8 +498,8 @@ int main(int argc, char** argv)
                 Vector2 coverPosi { sc_center.x, sc_center.y-(sc_center.y*0.16f) };
                 float radius = int(coverSize.y*0.0225);
 
-                int sizeLoc = GetShaderLocation(shader, "rectSize");
-                int radiusLoc = GetShaderLocation(shader, "radius");
+                int sizeLoc = GetShaderLocation(shader_rounded_rect, "rectSize");
+                int radiusLoc = GetShaderLocation(shader_rounded_rect, "radius");
 
                 Rectangle src_clip{0.0f, 0.0f, (float)cover.width, (float)cover.height};
                 Rectangle cover_transfrom{coverPosi.x, coverPosi.y, coverSize.x, coverSize.y};
