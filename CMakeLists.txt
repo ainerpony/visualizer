@@ -5,8 +5,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_compile_options(
-    "$<$<C_COMPILER_ID:MSVC>:/utf-8>"
-    "$<$<CXX_COMPILER_ID:MSVC>:/utf-8>"
+    "$<$<C_COMPILER_ID:MSVC>:/utf-8;/MP>"
+    "$<$<CXX_COMPILER_ID:MSVC>:/utf-8;/MP>"
 )
 
 add_subdirectory(raylib)
