@@ -1121,7 +1121,7 @@ void load_and_update_cover(const char *filePath, Shader &shader, Image &img_cove
     cover = LoadTextureFromImage(img);
 
     // apply new rectSize to frag shader
-    Vector2 rectSize = (Vector2){ (float)cover.width, (float)cover.height };
+    Vector2 rectSize { (float)cover.width, (float)cover.height };
     float radius = 15.0f;
 
     int sizeLoc = GetShaderLocation(shader, "rectSize");
