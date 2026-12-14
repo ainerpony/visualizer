@@ -114,7 +114,7 @@ int main(int argc, char** argv)
     Texture cover_frame = LoadTextureFromImage(img_cover_frame);
     SetTextureFilter(cover_frame, TEXTURE_FILTER_BILINEAR);
 
-    Shader shader = LoadShader(0, "rounded_rect.fs");
+    Shader shader_rounded_rect = LoadShader(0, "rounded_rect.fs");
     Shader shader_spec = LoadShader(0, "spectrum_color.fs");
     Shader shader_glow = LoadShader(0, "glow.fs");
     Shader shader_rounded_triangle = LoadShader(0, "rounded_triangle.fs");
@@ -337,14 +337,14 @@ int main(int argc, char** argv)
             if (shader_spec.id != 0) {
                 UnloadShader(shader_spec);
             }
-            if (shader.id != 0) {
-                UnloadShader(shader);
+            if (shader_rounded_rect.id != 0) {
+                UnloadShader(shader_rounded_rect);
             }
             if (shader_glow.id != 0) {
                 UnloadShader(shader_glow);
             }
 
-            shader = LoadShader(0, "rounded_rect.fs");
+            shader_rounded_rect = LoadShader(0, "rounded_rect.fs");
             shader_spec = LoadShader(0, "spectrum_color.fs");
             shader_glow = LoadShader(0, "glow.fs");
         }
@@ -492,7 +492,7 @@ int main(int argc, char** argv)
             }
 
             // Draw Cover
-            BeginShaderMode(shader);
+            BeginShaderMode(shader_rounded_rect);
                 // apply new rectSize to frag shader
                 Vector2 coverSize { float(int(cover.width*((ScreenHeight*0.47f)/cover.height))), float(int(ScreenHeight*0.47f)) };
                 Vector2 coverPosi { sc_center.x, sc_center.y-(sc_center.y*0.16f) };
@@ -529,8 +529,8 @@ int main(int argc, char** argv)
                 }
 
                 radius = (cover_transfrom.height*0.0225);
-                SetShaderValue(shader, sizeLoc, &coverSize, SHADER_UNIFORM_VEC2);
-                SetShaderValue(shader, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
+                SetShaderValue(shader_rounded_rect, sizeLoc, &coverSize, SHADER_UNIFORM_VEC2);
+                SetShaderValue(shader_rounded_rect, radiusLoc, &radius, SHADER_UNIFORM_FLOAT);
 
                 DrawTexturePro(
                     cover, src_clip, cover_transfrom, Vector2{cover_transfrom.width/2.0f, cover_transfrom.height/2.0f}, 0.0f, WHITE
@@ -947,7 +947,7 @@ int main(int argc, char** argv)
     UnloadTexture(cover);
     UnloadTexture(cover_bg);
     UnloadTexture(cover_frame);
-    UnloadShader(shader);
+    UnloadShader(shader_rounded_rect);
     rb_free(&ring_buffer);
 
     CloseWindow();
