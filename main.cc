@@ -55,6 +55,9 @@ int gui_draw_rounded_slider_bar(Rectangle bounds, const char *textLeft, const ch
 
 void load_cover_from_file(Texture &cover, Texture &cover_bg, const char *filePath);
 
+void *load_resource(const char *file_path, size_t *size);
+void free_resource(void *data);
+
 int main(int argc, char** argv)
 {
     // int ScreenWidth = 1280*1.5;
@@ -114,14 +117,20 @@ int main(int argc, char** argv)
     Texture cover_frame = LoadTextureFromImage(img_cover_frame);
     SetTextureFilter(cover_frame, TEXTURE_FILTER_BILINEAR);
 
-    Shader shader_rounded_rect = LoadShader(0, "rounded_rect.fs");
-    Shader shader_spec = LoadShader(0, "spectrum_color.fs");
-    Shader shader_glow = LoadShader(0, "glow.fs");
-    Shader shader_rounded_triangle = LoadShader(0, "rounded_triangle.fs");
-    Shader shader_rounded_rectangle = LoadShader(0, "rounded_rectangle.fs");
+
+    size_t dataSize = 0;
+    Shader shader_rounded_rect = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/rounded_rect.fs", &dataSize)); // Rounded rectangle with white outline
+    Shader shader_spec = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/spectrum_color.fs", &dataSize));
+    Shader shader_glow = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/glow.fs", &dataSize));
+    Shader shader_rounded_triangle = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/rounded_triangle.fs", &dataSize));
+    Shader shader_rounded_rectangle = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/rounded_rectangle.fs", &dataSize));
+    Shader shader_bloom_blur = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/bloom_blur.fs", &dataSize));
+    Shader shader_bloom_comp = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/bloom_composite.fs", &dataSize));
+    Shader shader_ext_bright = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/bloom_bright.fs", &dataSize));
 
     GuiLoadStyleDark();
-    Font font_inter = LoadFontEx("Inter-28pt-Medium.ttf", 64, nullptr, 0);
+    dataSize = 0;
+    Font font_inter = LoadFontFromMemory(".ttf", (unsigned char*)load_resource("./resources/fonts/Inter-28pt-Medium.ttf", &dataSize = 0;), (int)dataSize = 0;, 64*2, nullptr, 0);
     GenTextureMipmaps(&font_inter.texture);
     SetTextureFilter(font_inter.texture, TEXTURE_FILTER_TRILINEAR);
 
@@ -1314,3 +1323,53 @@ int gui_draw_rounded_slider_bar(Rectangle bounds, const char *textLeft, const ch
 
     return val;
 }
+
+#ifdef DEBUG
+
+void free_resource(void *data)
+{
+    UnloadFileData((unsigned char *)data);
+}
+
+void *load_resource(const char *file_path, size_t *size)
+{
+    int dataSize = 0;
+    void *data = LoadFileData(file_path, &dataSize);
+    *size = dataSize;
+
+    #if defined(_WIN32)
+    if (data != NULL) {
+        char *new_data = (char *)RL_MALLOC(dataSize + 1);
+        memcpy(new_data, data, dataSize);
+        new_data[dataSize] = '\0';
+
+        UnloadFileData((unsigned char *)data);
+        data = new_data;
+    }
+    #endif
+
+    return data;
+}
+
+#else
+
+#include "bundle.h"
+
+void free_resource(void *data)
+{
+    (void)data;
+}
+
+void *load_resource(const char *file_path, size_t *size)
+{
+    for (size_t i = 0; i < (sizeof(resources)/sizeof(Resource)); ++i) {
+        if (std::strcmp(file_path, resources[i].file_path) == 0) {
+            *size = resources[i].size;
+            return (void*)(&bundle[resources[i].offset]);
+        }
+    }
+
+    return nullptr;
+}
+
+#endif
