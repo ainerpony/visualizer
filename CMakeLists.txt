@@ -19,7 +19,29 @@ add_subdirectory(extern/taglib)
 # ---
 
 add_executable(main main.cc ./extern/tinyfd/tinyfiledialogs.c)
+target_compile_definitions(main PRIVATE
+    $<$<CONFIG:Debug>:DEBUG>
+    $<$<CONFIG:Release>:RELEASE>
 )
+
+# --- Generate resources header file ---
+set(BUNDLE_H_PATH ${CMAKE_BINARY_DIR}/bundle.h)
+set(RES_PATH
+    "./resources/shaders/glsl300/rounded_rect.fs"
+    "./resources/shaders/glsl300/spectrum_color.fs"
+    "./resources/shaders/glsl300/glow.fs"
+    "./resources/shaders/glsl300/rounded_triangle.fs"
+    "./resources/shaders/glsl300/rounded_rectangle.fs"
+    "./resources/shaders/glsl300/bloom_blur.fs"
+    "./resources/shaders/glsl300/bloom_composite.fs"
+    "./resources/shaders/glsl300/bloom_bright.fs"
+    "./resources/fonts/Inter-28pt-Medium.ttf"
+)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/GenResHeader.cmake)
+gen_res_header("${BUNDLE_H_PATH}" "${RES_PATH}")
+
+target_include_directories(main PRIVATE "${CMAKE_BINARY_DIR}")
+# ---
 
 target_include_directories(main PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/extern/tinyfd"
@@ -31,9 +53,9 @@ target_include_directories(main PRIVATE
 
 target_link_libraries(main PRIVATE raylib tag)
 
+set(COPY_ASSET_FOLDER ${CMAKE_COMMAND} -E copy_directory_if_different "${CMAKE_CURRENT_SOURCE_DIR}/resources" "$<TARGET_FILE_DIR:main>/resources")
 add_custom_command(TARGET main POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${ASSET_FILES}
-        "$<TARGET_FILE_DIR:main>"
-    COMMENT "Copying assets to executable output..."
+    COMMAND "$<$<CONFIG:Debug>:${COPY_ASSET_FOLDER}>"
+    COMMAND_EXPAND_LISTS
+    VERBATIM
 )
