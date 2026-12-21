@@ -2,7 +2,7 @@
 
 #include "raylib.h"
 #include "taglib/fileref.h"
-#include "taglib/taglib/flac/flacfile.h"
+#include "taglib/flac/flacfile.h"
 #include "taglib/tag.h"
 
 #include <vector>

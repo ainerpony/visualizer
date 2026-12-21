@@ -1,6 +1,6 @@
 [submodule "raylib"]
-	path = raylib
+	path = extern/raylib
 	url = https://github.com/ainerpony/raylib
 [submodule "taglib"]
-	path = taglib
+	path = extern/taglib
 	url = https://github.com/ainerpony/taglib
