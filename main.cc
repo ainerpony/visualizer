@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <math.h>
 #include <stdlib.h>
+#include <cstring>
 
 #include "ring_buffer.h"
 #if defined(_WIN32)
