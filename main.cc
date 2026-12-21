@@ -130,7 +130,7 @@ int main(int argc, char** argv)
 
     GuiLoadStyleDark();
     dataSize = 0;
-    Font font_inter = LoadFontFromMemory(".ttf", (unsigned char*)load_resource("./resources/fonts/Inter-28pt-Medium.ttf", &dataSize = 0;), (int)dataSize = 0;, 64*2, nullptr, 0);
+    Font font_inter = LoadFontFromMemory(".ttf", (unsigned char*)load_resource("./resources/fonts/Inter-28pt-Medium.ttf", &dataSize), (int)dataSize, 64*2, nullptr, 0);
     GenTextureMipmaps(&font_inter.texture);
     SetTextureFilter(font_inter.texture, TEXTURE_FILTER_TRILINEAR);
 
