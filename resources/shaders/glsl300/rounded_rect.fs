@@ -22,7 +22,10 @@ void main()
 
     vec4 texColor = texture(texture0, fragTexCoord);
 
-    float alpha = 1.0 - smoothstep(0.0, 1.5, dist);
+    float alpha = 1.0 - smoothstep(-1.5, 1.5, dist);
 
     finalColor = texColor * vec4(1, 1, 1, alpha);
+
+    if (dist > -2 && dist <= 1.0)
+        finalColor = mix(texColor, vec4(vec3(1), alpha), 0.5*texColor.a*smoothstep(-6.0+2, 3.0, dist)) * vec4(vec3(1), alpha);
 }
