@@ -53,11 +53,6 @@ void main()
     vec2 sc_uv = fragTexCoord.xy / u_resolution.xy;
     vec4 texColor = texture(texture0, fragTexCoord);
 
-    vec4 o = bloom();
-    o.rgb += (0.5 - ((o.x+o.y+o.z)/3.0));
-    o = adjustSaturation(o, 3);
 
-    // finalColor = o;
-    // finalColor = texture(texture0, fragTexCoord);
-    finalColor = mix(o, texColor, float(texColor.a));
+    finalColor = texColor;
 }

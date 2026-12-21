@@ -19,6 +19,7 @@
 #include "load_cover.h"
 
 #include "raylib.h"
+#include "rlgl.h"
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
 #include "style_dark.h"
@@ -45,6 +46,8 @@ void update_cover_frame(Texture &cover_frame, const Texture &cover);
 float interp_to(float current, const float &target, const float &speed);
 float interp_to_2(float current, const bool &is_target1, float target1, float target2, const float &speed);
 float inter_to_ease_in(float current, const float &start, float target, const float &speed);
+
+void add_bloom_effect(RenderTexture2D &output, float bloomStrength, Shader blur, Shader comp, Shader ext_bright);
 
 bool reload_music(Music& music, Texture2D& cover, Texture2D& cover_bg, const char *filePath);
 // Pause or resume based on the current music stream state
@@ -489,16 +492,14 @@ int main(int argc, char** argv)
                     EndShaderMode();
                 }
                 EndTextureMode();
-                BeginShaderMode(shader_glow);
-                DrawTexturePro(
-                    glow.texture, 
-                    Rectangle{0.0f, 0.0f, (float)glow.texture.width, -(float)glow.texture.height},
-                    Rectangle{0, 0, (float)GetScreenWidth(), (float)GetScreenHeight()},
-                    Vector2{0.0f, 0.0f},
-                    0.0f, 
-                    WHITE
-                );
-                EndShaderMode();
+                add_bloom_effect(glow, 0.8f, shader_bloom_blur, shader_bloom_comp, shader_ext_bright);
+                rlSetBlendFactors(RL_ONE_MINUS_DST_COLOR, RL_ONE, RL_FUNC_ADD);
+                BeginBlendMode(BLEND_CUSTOM); {
+                    Rectangle srcFlipped = { 0.0f, 0.0f, (float)glow.texture.width, -(float)glow.texture.height };
+                    Rectangle dstFull = { 0.0f, 0.0f, (float)GetScreenWidth(), (float)GetScreenHeight() };
+                    DrawTexturePro(glow.texture, srcFlipped, dstFull, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
+                }
+                EndBlendMode();
             }
 
             // Draw Cover
@@ -1323,6 +1324,103 @@ int gui_draw_rounded_slider_bar(Rectangle bounds, const char *textLeft, const ch
         DrawRectangleRounded(x, 1.0f, 24, color);
 
     return val;
+}
+
+void add_bloom_effect(RenderTexture2D &output, float bloomStrength, Shader blur, Shader comp, Shader ext_bright)
+{
+    float quality = 0.6f;
+    int radius = 2;
+
+    static RenderTexture2D blur_horiz = LoadRenderTexture(output.texture.width * quality, output.texture.height * quality);
+    static RenderTexture2D blur_vert = LoadRenderTexture(output.texture.width * quality, output.texture.height * quality);
+    static RenderTexture2D final_result = LoadRenderTexture(output.texture.width, output.texture.height);
+    SetTextureWrap(blur_horiz.texture, TEXTURE_WRAP_CLAMP);
+    SetTextureWrap(blur_vert.texture, TEXTURE_WRAP_CLAMP);
+    SetTextureWrap(final_result.texture, TEXTURE_WRAP_CLAMP);
+
+    SetTextureFilter(blur_horiz.texture, TEXTURE_FILTER_BILINEAR);
+    SetTextureFilter(blur_vert.texture, TEXTURE_FILTER_BILINEAR);
+    SetTextureFilter(final_result.texture, TEXTURE_FILTER_BILINEAR);
+    SetTextureFilter(output.texture, TEXTURE_FILTER_BILINEAR);
+
+    if ((blur_horiz.texture.width != int(output.texture.width * quality)) || (blur_horiz.texture.height != int(output.texture.height * quality))) {
+        UnloadRenderTexture(blur_horiz);
+        UnloadRenderTexture(blur_vert);
+        UnloadRenderTexture(final_result);
+
+        blur_horiz = LoadRenderTexture(output.texture.width * quality, output.texture.height * quality);
+        blur_vert = LoadRenderTexture(output.texture.width * quality, output.texture.height * quality);
+        final_result = LoadRenderTexture(output.texture.width, output.texture.height);
+
+        SetTextureWrap(blur_horiz.texture, TEXTURE_WRAP_CLAMP);
+        SetTextureWrap(blur_vert.texture, TEXTURE_WRAP_CLAMP);
+        SetTextureWrap(final_result.texture, TEXTURE_WRAP_CLAMP);
+
+        SetTextureFilter(blur_horiz.texture, TEXTURE_FILTER_BILINEAR);
+        SetTextureFilter(blur_vert.texture, TEXTURE_FILTER_BILINEAR);
+        SetTextureFilter(final_result.texture, TEXTURE_FILTER_BILINEAR);
+    }
+
+    // int locThreshold = GetShaderLocation(shThreshold, "threshold");
+    int locTexelSize = GetShaderLocation(blur, "texelSize");
+    int locDirection = GetShaderLocation(blur, "direction");
+    int locBloomTex = GetShaderLocation(comp, "bloomTexture");
+    int locStrength = GetShaderLocation(comp, "bloomStrength");
+
+    // float threshold = 0.75f;
+    // float bloomStrength = 0.85f;
+    Vector2 blurTexelSize = { 1.0f / blur_vert.texture.width, 1.0f / blur_vert.texture.height };
+    Vector2 horiz = { 1.0f, 0.0f };
+    Vector2 vert = { 0.0f, 1.0f };
+
+    Rectangle srcFlipped = { 0.0f, 0.0f, (float)output.texture.width, -(float)output.texture.height };
+    Rectangle dstFull = { 0.0f, 0.0f, (float)output.texture.width, (float)output.texture.height };
+    Rectangle blurSrcFlipped = { 0.0f, 0.0f, (float)blur_vert.texture.width, -(float)blur_vert.texture.height };
+    Rectangle blurDstFull = { 0.0f, 0.0f, (float)blur_vert.texture.width, (float)blur_vert.texture.height };
+
+    // SetShaderValue(shThreshold, locThreshold, &threshold, SHADER_UNIFORM_FLOAT);
+    SetShaderValue(blur, locTexelSize, &blurTexelSize, SHADER_UNIFORM_VEC2);
+    SetShaderValue(comp, locStrength, &bloomStrength, SHADER_UNIFORM_FLOAT);
+
+    BeginTextureMode(blur_vert);
+        ClearBackground(BLANK);
+        BeginShaderMode(ext_bright);
+            DrawTexturePro(output.texture, srcFlipped, blurDstFull, Vector2{ 0, 0 }, 0.0f, WHITE);
+        EndShaderMode();
+    EndTextureMode();
+
+    for (int i = 0; i < radius; i++) {
+        BeginTextureMode(blur_horiz);
+            ClearBackground(BLANK);
+            BeginShaderMode(blur);
+                SetShaderValue(blur, locDirection, &horiz, SHADER_UNIFORM_VEC2);
+                DrawTextureRec(blur_vert.texture, blurSrcFlipped, Vector2{ 0.0f, 0.0f }, WHITE);
+            EndShaderMode();
+        EndTextureMode();
+
+        BeginTextureMode(blur_vert);
+            ClearBackground(BLANK);
+            BeginShaderMode(blur);
+                SetShaderValue(blur, locDirection, &vert, SHADER_UNIFORM_VEC2);
+                DrawTextureRec(blur_horiz.texture, blurSrcFlipped, Vector2{ 0.0f, 0.0f }, WHITE);
+            EndShaderMode();
+        EndTextureMode();
+    }
+
+    BeginTextureMode(final_result);
+        ClearBackground(BLANK);
+        DrawTexturePro(output.texture, srcFlipped, dstFull, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
+    EndTextureMode();
+
+    BeginTextureMode(output);
+        ClearBackground(BLANK);
+        BeginShaderMode(comp);
+            SetShaderValueTexture(comp, locBloomTex, blur_vert.texture);
+            DrawTexturePro(final_result.texture, srcFlipped, dstFull, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
+            // DrawTexturePro(blur_horiz.texture, blurSrcFlipped, dstFull, Vector2{ 0.0f, 0.0f }, 0.0f, Color{ 255, 255, 255, (unsigned char)(1.0*255) });
+        EndShaderMode();
+    EndTextureMode();
+
 }
 
 #ifdef DEBUG

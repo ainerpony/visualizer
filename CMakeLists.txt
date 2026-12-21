@@ -32,6 +32,9 @@ set(RES_PATH
     "./resources/shaders/glsl300/glow.fs"
     "./resources/shaders/glsl300/rounded_triangle.fs"
     "./resources/shaders/glsl300/rounded_rectangle.fs"
+    "./resources/shaders/glsl300/bloom_blur.fs"
+    "./resources/shaders/glsl300/bloom_composite.fs"
+    "./resources/shaders/glsl300/bloom_bright.fs"
     "./resources/fonts/Inter-28pt-Medium.ttf"
 )
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/GenResHeader.cmake)
