@@ -1,4 +1,6 @@
+#ifndef TAGLIB_STATIC
 #define TAGLIB_STATIC
+#endif
 
 #include "raylib.h"
 #include "taglib/fileref.h"
