@@ -18,7 +18,7 @@ add_subdirectory(extern/raylib)
 add_subdirectory(extern/taglib)
 # ---
 
-add_executable(main main.cc ./extern/tinyfd/tinyfiledialogs.c)
+add_executable(main ./src/main.cc ./extern/tinyfd/tinyfiledialogs.c)
 target_compile_definitions(main PRIVATE
     $<$<CONFIG:Debug>:DEBUG>
     $<$<CONFIG:Release>:RELEASE>
