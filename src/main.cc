@@ -27,7 +27,7 @@
 #include "tinyfiledialogs.h"
 
 #define FFT_SIZE (1<<12)
-#define HOP_SIZE 512
+#define HOP_SIZE 480
 
 std::vector<std::complex<float>> fft_buffer;
 std::vector<std::complex<float>> fft_output(FFT_SIZE);
