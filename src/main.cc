@@ -322,26 +322,42 @@ int main(int argc, char** argv)
         );
         if (open_file_dialog) {
             const char *filterPatterns[] = { "*.wav", "*.mp3", "*.flac", "*.ogg" };
-            const char *filePath = nullptr;
+            char *filePath = nullptr;
 
             filePath = tinyfd_openFileDialog(
-                "Select an Audio File",                        // window title
-                "",                                            // defualt file path, empty for current path
-                4,                                             // filter element size
-                filterPatterns,                                // allow file
-                "*.wav, *.mp3, *.flac, *.ogg",                 // filter description
-                0                                              // mutil select (0 for disable)
+                "Select Audio Files",                               // window title
+                "",                                                 // defualt file path, empty for current path
+                sizeof(filterPatterns) / sizeof(filterPatterns[0]), // filter element size
+                filterPatterns,                                     // allow file
+                "*.wav, *.mp3, *.flac, *.ogg",                      // filter description
+                1                                                   // mutil select (0 for disable)
             );
 
             if (filePath) {
-                Music selectedFile = LoadMusicStream(filePath);
-                if (IsMusicValid(selectedFile)) {
-                    play_list.clear(); song_index = 0;
-                    play_list.push_back(filePath);
-                    shuffed.clear(); shuffed.resize(play_list.size());
+                Music musicFile = {0};
+                std::vector<std::string> new_play_list;
+                char *path = strtok(filePath, "|");
+
+                if (IsPathFile(path)) {
+                    while (path != nullptr) {
+                        musicFile = LoadMusicStream(path);
+                        if (IsMusicValid(musicFile)) {
+                            new_play_list.push_back(path);
+                            UnloadMusicStream(musicFile);
+                            std::cout << "[INFO]: [FILEIO]: Load Music File: " << path << std::endl;
+                        }
+                        path = strtok(nullptr, "|");;
+                    }
                 }
-                UnloadMusicStream(selectedFile);
-                reload_music(music, cover, cover_bg, filePath);
+
+                std::sort(new_play_list.begin(), new_play_list.end());
+
+                if (new_play_list.size() >= 1) {
+                    play_list.clear(); song_index = 0;
+                    play_list = new_play_list; shuffed.clear(); shuffed.resize(play_list.size());
+                    reload_music(music, cover, cover_bg, play_list.at(song_index).c_str());
+                    is_paused = false; // Prevent the automatic playback of the next track from failing while the manually pause state is true.
+                }
             }
         }
 
