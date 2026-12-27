@@ -18,8 +18,8 @@ add_subdirectory(extern/raylib)
 add_subdirectory(extern/taglib)
 # ---
 
-add_executable(main ./src/main.cc ./extern/tinyfd/tinyfiledialogs.c)
-target_compile_definitions(main PRIVATE
+add_executable(visualizer ./src/main.cc ./extern/tinyfd/tinyfiledialogs.c)
+target_compile_definitions(visualizer PRIVATE
     $<$<CONFIG:Debug>:DEBUG>
     $<$<CONFIG:Release>:RELEASE>
 )
@@ -40,10 +40,10 @@ set(RES_PATH
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/GenResHeader.cmake)
 gen_res_header("${BUNDLE_H_PATH}" "${RES_PATH}")
 
-target_include_directories(main PRIVATE "${CMAKE_BINARY_DIR}")
+target_include_directories(visualizer PRIVATE "${CMAKE_BINARY_DIR}")
 # ---
 
-target_include_directories(main PRIVATE
+target_include_directories(visualizer PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/extern/tinyfd"
     "${CMAKE_CURRENT_SOURCE_DIR}/extern/raylib/examples/core"
     "${CMAKE_CURRENT_SOURCE_DIR}/extern/taglib"
@@ -51,10 +51,10 @@ target_include_directories(main PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/extern/taglib/taglib/toolkit"
 )
 
-target_link_libraries(main PRIVATE raylib tag)
+target_link_libraries(visualizer PRIVATE raylib tag)
 
-set(COPY_ASSET_FOLDER ${CMAKE_COMMAND} -E copy_directory_if_different "${CMAKE_CURRENT_SOURCE_DIR}/resources" "$<TARGET_FILE_DIR:main>/resources")
-add_custom_command(TARGET main POST_BUILD
+set(COPY_ASSET_FOLDER ${CMAKE_COMMAND} -E copy_directory_if_different "${CMAKE_CURRENT_SOURCE_DIR}/resources" "$<TARGET_FILE_DIR:visualizer>/resources")
+add_custom_command(TARGET visualizer POST_BUILD
     COMMAND "$<$<CONFIG:Debug>:${COPY_ASSET_FOLDER}>"
     COMMAND_EXPAND_LISTS
     VERBATIM
