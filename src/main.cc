@@ -121,20 +121,45 @@ int main(int argc, char** argv)
     Texture cover_frame = LoadTextureFromImage(img_cover_frame);
     SetTextureFilter(cover_frame, TEXTURE_FILTER_BILINEAR);
 
-
     size_t dataSize = 0;
-    Shader shader_rounded_rect = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/rounded_rect.fs", &dataSize)); // Rounded rectangle with white outline
-    Shader shader_spec = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/spectrum_color.fs", &dataSize));
-    Shader shader_glow = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/glow.fs", &dataSize));
-    Shader shader_rounded_triangle = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/rounded_triangle.fs", &dataSize));
-    Shader shader_rounded_rectangle = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/rounded_rectangle.fs", &dataSize));
-    Shader shader_bloom_blur = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/bloom_blur.fs", &dataSize));
-    Shader shader_bloom_comp = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/bloom_composite.fs", &dataSize));
-    Shader shader_ext_bright = LoadShaderFromMemory(0, (const char*)load_resource("./resources/shaders/glsl300/bloom_bright.fs", &dataSize));
+    const char *data = nullptr;
+
+    data = (const char*)load_resource("./resources/shaders/glsl300/rounded_rect.fs", &dataSize);
+    Shader shader_rounded_rect = LoadShaderFromMemory(0, data); // Rounded rectangle with white outline
+    free_resource((void*)data);
+
+    data = (const char*)load_resource("./resources/shaders/glsl300/spectrum_color.fs", &dataSize);
+    Shader shader_spec = LoadShaderFromMemory(0, data);
+    free_resource((void*)data);
+
+    data = (const char*)load_resource("./resources/shaders/glsl300/glow.fs", &dataSize);
+    Shader shader_glow = LoadShaderFromMemory(0, data);
+    free_resource((void*)data);
+
+    data = (const char*)load_resource("./resources/shaders/glsl300/rounded_triangle.fs", &dataSize);
+    Shader shader_rounded_triangle = LoadShaderFromMemory(0, data);
+    free_resource((void*)data);
+
+    data = (const char*)load_resource("./resources/shaders/glsl300/rounded_rectangle.fs", &dataSize);
+    Shader shader_rounded_rectangle = LoadShaderFromMemory(0, data);
+    free_resource((void*)data);
+
+    data = (const char*)load_resource("./resources/shaders/glsl300/bloom_blur.fs", &dataSize);
+    Shader shader_bloom_blur = LoadShaderFromMemory(0, data);
+    free_resource((void*)data);
+
+    data = (const char*)load_resource("./resources/shaders/glsl300/bloom_composite.fs", &dataSize);
+    Shader shader_bloom_comp = LoadShaderFromMemory(0, data);
+    free_resource((void*)data);
+
+    data = (const char*)load_resource("./resources/shaders/glsl300/bloom_bright.fs", &dataSize);
+    Shader shader_ext_bright = LoadShaderFromMemory(0, data);
+    free_resource((void*)data);
 
     GuiLoadStyleDark();
-    dataSize = 0;
-    Font font_inter = LoadFontFromMemory(".ttf", (unsigned char*)load_resource("./resources/fonts/Inter-28pt-Medium.ttf", &dataSize), (int)dataSize, 64*2, nullptr, 0);
+    data = (const char*)load_resource("./resources/fonts/Inter-28pt-Medium.ttf", &dataSize);
+    Font font_inter = LoadFontFromMemory(".ttf", (unsigned char *)data, (int)dataSize, 64*2, nullptr, 0);
+    free_resource((void*)data);
     GenTextureMipmaps(&font_inter.texture);
     SetTextureFilter(font_inter.texture, TEXTURE_FILTER_TRILINEAR);
 
