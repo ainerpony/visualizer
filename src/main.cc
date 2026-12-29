@@ -241,6 +241,11 @@ int main(int argc, char** argv)
             UnloadDroppedFiles(droppedFiles);
         }
 
+        // Event: Auto update title bar color on Windows
+        #if defined(_WIN32)
+        IsWindowsDarkMode()? SetTitleBarDarkMode(GetWindowHandle(), true): SetTitleBarDarkMode(GetWindowHandle(), false);
+        #endif
+
         // Event: pause and resume music stream
         if (music.ctxData != nullptr) {
             UpdateMusicStream(music);
