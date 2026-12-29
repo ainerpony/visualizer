@@ -16,9 +16,9 @@ void SetTitleBarDarkMode(void *windowHandle, bool enabled) {
     }
 }
 
-void set_bar_color(COLORREF titlebarColor, COLORREF textColor)
+void set_bar_color(void *windowHandle, COLORREF titlebarColor, COLORREF textColor)
 {
-    HWND hwnd = (HWND)GetWindowHandle();
+    HWND hwnd = (HWND)windowHandle;
     if (hwnd != NULL) {
         // Set titlebar color, format: 0x00BBGGRR
         DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, &titlebarColor, sizeof(titlebarColor));
