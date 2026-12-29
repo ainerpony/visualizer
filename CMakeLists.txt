@@ -18,7 +18,11 @@ add_subdirectory(extern/raylib)
 add_subdirectory(extern/taglib)
 # ---
 
-add_executable(visualizer ./src/main.cc ./extern/tinyfd/tinyfiledialogs.c)
+add_executable(visualizer
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/win_titlebar.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/extern/tinyfd/tinyfiledialogs.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cc
+)
 target_compile_definitions(visualizer PRIVATE
     $<$<CONFIG:Debug>:DEBUG>
     $<$<CONFIG:Release>:RELEASE>
