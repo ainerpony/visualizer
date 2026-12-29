@@ -5,6 +5,20 @@
 
 #pragma comment(lib, "dwmapi.lib")
 
+bool IsWindowsDarkMode(void) {
+    HKEY hKey;
+    const char* subKey = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
+    DWORD value = 1; // 0 = dark theme
+    DWORD dataSize = sizeof(value);
+
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, subKey, 0, KEY_READ, &hKey) == ERROR_SUCCESS) {
+        RegQueryValueExA(hKey, "AppsUseLightTheme", NULL, NULL, (LPBYTE)&value, &dataSize);
+        RegCloseKey(hKey);
+    }
+
+    return value == 0;
+}
+
 void SetTitleBarDarkMode(void *windowHandle, bool enabled) {
     HWND hwnd = (HWND)windowHandle;
     if (hwnd == NULL) return;

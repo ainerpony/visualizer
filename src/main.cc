@@ -87,7 +87,7 @@ int main(int argc, char** argv)
         GetMonitorHeight(current_monitor)/2.0-(ScreenHeight/2.0*1.03)
     );
     #if defined(_WIN32)
-        SetTitleBarDarkMode(GetWindowHandle(), true);
+        SetTitleBarDarkMode(GetWindowHandle(), IsWindowsDarkMode());
     #endif
     InitAudioDevice();
 
