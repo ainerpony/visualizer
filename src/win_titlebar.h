@@ -4,7 +4,7 @@ extern "C" {
 
 bool IsWindowsDarkMode(void);
 void SetTitleBarDarkMode(void *windowHandle, bool enabled);
-void set_bar_color(uint8_t titlebarColor, uint8_t textColor);
+void set_bar_color(void *windowHandle, uint8_t titlebarColor, uint8_t textColor);
 
 #ifdef __cplusplus
 }
